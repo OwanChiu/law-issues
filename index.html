@@ -1,0 +1,2878 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="法科爭點整理：科目、環節、爭點與學說整理，逐學說默寫測驗，資料保存在裝置本機，可匯出匯入 JSON 在手機、平板、電腦之間傳資料。" />
+<meta name="theme-color" content="#9b2226" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="法科爭點" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%239b2226'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='serif' font-weight='bold'%3E%E6%B3%95%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%239b2226'/%3E%3Ctext x='90' y='122' font-size='94' text-anchor='middle' fill='white' font-family='serif' font-weight='bold'%3E%E6%B3%95%3C/text%3E%3C/svg%3E" />
+<title>法科爭點整理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --surface2:#eceee9; --ink:#1a1d21; --muted:#68707a;
+  --line:#dde0da; --accent:#9b2226; --accent-ink:#ffffff; --accent-soft:#f7e8e8;
+  --navy:#24466e; --navy-soft:#e6edf5; --good:#1e7a46; --good-soft:#e2f2e7;
+  --warn:#9a6206; --warn-soft:#fbf0d7; --bad:#b3261e; --bad-soft:#fbe9e7;
+  --shadow:0 10px 30px rgba(20,24,30,.10); --radius:16px;
+  --bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14161a; --surface:#1e2126; --surface2:#262a31; --ink:#eceef1; --muted:#9aa3ae;
+    --line:#333842; --accent:#d95d5d; --accent-ink:#1c0d0d; --accent-soft:#3a2326;
+    --navy:#8fb4dd; --navy-soft:#233145; --good:#5fc98b; --good-soft:#1d3325;
+    --warn:#e3b45c; --warn-soft:#3a2f16; --bad:#f08a84; --bad-soft:#3d2220;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  font-size:16px;line-height:1.6;
+  padding-bottom:calc(96px + var(--bottom-pad));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.38;cursor:default}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+[hidden]{display:none!important}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1220px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;background:var(--surface2);border-radius:999px;padding:4px;gap:2px}
+.tab{
+  border:0;background:transparent;border-radius:999px;padding:8px 18px;min-height:42px;
+  font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:7px;
+}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tab svg{width:17px;height:17px;flex:none}
+.stats{color:var(--muted);font-size:.88rem;margin-inline-start:auto}
+.btn{
+  border:1px solid var(--line);background:var(--surface);border-radius:12px;
+  padding:9px 16px;min-height:44px;font-weight:700;display:inline-flex;align-items:center;gap:7px;
+  justify-content:center;text-decoration:none;
+}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.small{padding:6px 12px;min-height:40px;border-radius:10px;font-size:.92rem}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--navy)}
+.btn.danger-ghost{border-color:transparent;background:transparent;color:var(--bad)}
+.btn svg{width:16px;height:16px;flex:none}
+
+/* ---------- layout ---------- */
+.layout{
+  max-width:1220px;margin:0 auto;padding:18px 16px 8px;
+  display:grid;grid-template-columns:290px minmax(0,1fr);grid-template-rows:auto auto;
+  column-gap:22px;row-gap:16px;align-items:start;
+}
+.side-top{grid-column:1;grid-row:1;position:sticky;top:78px}
+.side-sync{grid-column:1;grid-row:2}
+main{grid-column:2;grid-row:1/span 2;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h3{margin:0 0 8px;font-size:1.02rem}
+.card p{margin:0 0 10px;color:var(--muted);font-size:.9rem}
+.searchbox{position:relative;margin-bottom:12px}
+.searchbox svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.searchbox input{
+  width:100%;padding:12px 14px 12px 42px;border:1px solid var(--line);border-radius:14px;
+  background:var(--surface);min-height:50px;font-size:1rem;
+}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  border:1px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:8px 15px;min-height:42px;font-weight:700;color:var(--muted);
+}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{font-weight:500;opacity:.75;margin-left:4px}
+.sync-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sync-grid .wide{grid-column:1/-1}
+details.help{margin-top:12px;font-size:.9rem;color:var(--muted)}
+details.help summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:36px;display:flex;align-items:center}
+details.help li{margin:4px 0}
+
+/* ---------- library ---------- */
+.lib-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.lib-toolbar .spacer{flex:1}
+.subject-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2.5px solid var(--ink);padding:22px 2px 8px}
+.subject-head h2{margin:0;font-size:1.9rem;font-weight:900;letter-spacing:.02em}
+.subject-head .count{color:var(--muted)}
+.subject-head .actions{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+.section-block{margin-top:18px}
+.section-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.section-head h3{margin:0;font-size:1.22rem;font-weight:700}
+.section-head .count{color:var(--muted);font-size:.9rem}
+.section-head .actions{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+.icon-btn{
+  border:1px solid transparent;background:transparent;border-radius:10px;min-width:40px;min-height:40px;
+  display:inline-flex;align-items:center;justify-content:center;color:var(--muted);padding:6px 9px;
+  font-weight:700;font-size:.9rem;gap:4px;
+}
+.icon-btn:hover{background:var(--surface2);color:var(--ink)}
+.icon-btn.danger:hover{background:var(--bad-soft);color:var(--bad)}
+.icon-btn svg{width:16px;height:16px}
+.issue{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;margin-top:10px;
+}
+.issue-top{display:flex;align-items:flex-start;gap:10px}
+.issue-title{font-family:"Noto Serif TC",serif;font-size:1.14rem;font-weight:700;margin:2px 0 0;flex:1;min-width:0;overflow-wrap:anywhere}
+.issue-actions{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.theory-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{background:var(--navy-soft);color:var(--navy);border-radius:999px;padding:2px 11px;font-size:.85rem;font-weight:700}
+.tag.empty{background:var(--surface2);color:var(--muted)}
+.issue-preview{color:var(--muted);margin:8px 0 0;font-size:.94rem;overflow-wrap:anywhere}
+.theory-view{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+.theory-view h4{margin:0 0 6px;font-size:1.02rem}
+.theory-view h4 .idx{color:var(--accent);margin-right:6px}
+.field-row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;margin:5px 0}
+.field-row .k{color:var(--muted);font-weight:700;font-size:.88rem;padding-top:1px}
+.field-row .v{white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{
+  border:1.5px dashed var(--line);border-radius:var(--radius);padding:30px 20px;text-align:center;
+  color:var(--muted);margin-top:16px;background:var(--surface);
+}
+.empty .big{font-family:"Noto Serif TC",serif;font-size:1.25rem;color:var(--ink);font-weight:700;margin-bottom:6px}
+.empty p{margin:4px auto 14px;max-width:440px}
+
+
+/* ---------- 環節導覽（目錄列） ---------- */
+.nav-stack{
+  position:sticky;top:var(--topbar-h,64px);z-index:30;margin:4px 0 2px;
+  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.section-nav{
+  display:flex;align-items:center;gap:8px;
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;padding:10px 2px;
+}
+.section-nav::-webkit-scrollbar{display:none}
+.section-nav .nav-label{
+  flex:none;font-weight:900;color:var(--accent);font-size:.92rem;
+  padding:0 2px;white-space:nowrap;
+}
+.section-nav .nav-subject{
+  flex:none;color:var(--muted);font-weight:700;font-size:.85rem;
+  white-space:nowrap;padding-left:6px;border-left:1px solid var(--line);
+}
+.section-nav-btn{
+  flex:none;border:1.5px solid var(--line);background:var(--surface);
+  border-radius:999px;padding:9px 16px;min-height:46px;
+  font-weight:700;color:var(--ink);white-space:nowrap;font-size:1rem;
+}
+.section-nav-btn .n{font-weight:500;color:var(--muted);margin-left:5px;font-size:.86rem}
+.section-nav-btn:hover{border-color:var(--muted)}
+.section-nav-btn.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.section-nav-btn.active .n{color:var(--accent-ink);opacity:.85}
+.section-block{scroll-margin-top:calc(var(--topbar-h,64px) + var(--nav-stack-h,66px) + 10px)}
+.subject-head{scroll-margin-top:calc(var(--topbar-h,64px) + var(--nav-stack-h,66px) + 10px)}
+.issue{scroll-margin-top:calc(var(--topbar-h,64px) + var(--nav-stack-h,66px) + 10px)}
+.issue.flash{animation:issueFlash 1.6s ease}
+@keyframes issueFlash{
+  0%,55%{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  100%{border-color:var(--line);box-shadow:none}
+}
+/* 第二層：爭點導覽列 */
+.issue-nav{
+  display:flex;align-items:center;gap:8px;
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;padding:2px 2px 10px;
+}
+.issue-nav::-webkit-scrollbar{display:none}
+.issue-nav[hidden]{display:none}
+.issue-nav .nav-label{
+  flex:none;font-weight:900;color:var(--navy);font-size:.92rem;
+  padding:0 2px;white-space:nowrap;
+}
+.issue-nav-btn{
+  flex:none;border:1.5px solid var(--line);background:var(--surface2);
+  border-radius:999px;padding:8px 15px;min-height:44px;max-width:72vw;
+  font-weight:700;color:var(--ink);white-space:nowrap;font-size:.96rem;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.issue-nav-btn .no{color:var(--accent);font-weight:900;margin-right:6px}
+.issue-nav-btn:hover{border-color:var(--muted)}
+.issue-nav-btn.active{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+.issue-nav-btn.active .no{color:var(--bg)}
+.issue-nav .nav-empty{color:var(--muted);white-space:nowrap;padding:8px 2px}
+@media (max-width:920px){
+  .nav-stack{margin-inline:-16px;padding-inline:16px}
+  .section-nav-btn{padding:10px 17px;min-height:48px}
+  .issue-nav-btn{padding:9px 16px;min-height:46px}
+}
+
+/* ---------- bottom save bar ---------- */
+.bottombar{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;
+  background:color-mix(in srgb,var(--surface) 94%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  padding:10px 16px calc(10px + var(--bottom-pad));
+}
+.bottombar-in{max-width:1220px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.save-status{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--good);flex:none}
+.dot.dirty{background:var(--warn)}
+.save-status .txt{font-weight:700;white-space:nowrap}
+.save-status .sub{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn.save{padding:12px 34px;font-size:1.05rem;border-radius:14px;min-height:52px}
+
+/* ---------- editor sheet ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:50}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(10,12,16,.45)}
+.sheet{
+  position:absolute;inset-inline:0;bottom:0;top:4vh;background:var(--bg);
+  border-radius:22px 22px 0 0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:18px 16px calc(120px + var(--bottom-pad));
+}
+.sheet-in{max-width:860px;margin:0 auto}
+.sheet-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sheet-head h2{margin:0;font-size:1.4rem;flex:1;min-width:160px}
+.crumb{color:var(--muted);font-size:.9rem;margin:2px 0 14px}
+label.fl{display:block;font-weight:700;margin:14px 0 6px}
+label.fl .hint{color:var(--muted);font-weight:400;font-size:.86rem;margin-left:6px}
+input[type="text"],textarea,select{
+  width:100%;border:1px solid var(--line);border-radius:12px;background:var(--surface);
+  padding:11px 13px;min-height:48px;font-size:1rem;
+}
+textarea{resize:vertical;line-height:1.65}
+.theory-edit{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:6px 16px 16px;margin-top:16px}
+.theory-edit-head{display:flex;align-items:center;gap:4px;margin-top:8px}
+.theory-edit-head .no{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--accent);font-size:1.05rem;flex:1}
+
+/* ---------- quiz ---------- */
+.quiz-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.quiz-card h2{margin:0 0 4px;font-size:1.55rem}
+.quiz-setup{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:14px}
+.quiz-setup .grow{flex:1;min-width:180px}
+.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:14px 0 4px}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.score-hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:14px 0}
+.score-num{font-family:"Noto Serif TC",serif;font-size:3rem;font-weight:900;line-height:1;color:var(--accent)}
+.kw-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.kw{border-radius:999px;padding:3px 12px;font-size:.88rem;font-weight:700}
+.kw.hit{background:var(--good-soft);color:var(--good)}
+.kw.miss{background:var(--bad-soft);color:var(--bad)}
+.alert{border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:500}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.alert.good{background:var(--good-soft);color:var(--good)}
+.standard{background:var(--surface2);border-radius:12px;padding:14px 16px;margin-top:12px}
+.standard h4{margin:0 0 8px}
+.standard mark{background:var(--good-soft);color:var(--good);border-radius:4px;padding:0 2px;font-weight:700}
+.rating{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.rating button{
+  border:1.5px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:9px 20px;min-height:46px;font-weight:700;
+}
+.rating button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.similar-list{display:grid;gap:8px;margin-top:10px}
+.similar-item{
+  display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;
+  padding:10px 14px;background:var(--surface);text-align:left;width:100%;min-height:52px;
+}
+.similar-item .t{font-weight:700;flex:1;min-width:0;overflow-wrap:anywhere}
+.similar-item .m{color:var(--muted);font-size:.86rem;white-space:nowrap}
+.result-row{display:flex;gap:10px;align-items:baseline;border-top:1px dashed var(--line);padding:10px 0;flex-wrap:wrap}
+.result-row .t{font-weight:700;flex:1;min-width:140px}
+.result-row .s{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--accent);font-size:1.2rem}
+
+/* ---------- flashcards ---------- */
+.cards-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.cards-toolbar .grow{flex:1;min-width:170px}
+.cards-toolbar label{display:block;font-weight:700;margin-bottom:6px}
+.flash-stage{max-width:720px;margin:0 auto;touch-action:pan-y}
+.flashcard{perspective:1200px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flash-inner{position:relative;min-height:440px;transform-style:preserve-3d;transition:transform .45s ease}
+.flashcard.flipped .flash-inner{transform:rotateY(180deg)}
+.flash-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:24px;overflow-y:auto;overscroll-behavior:contain}
+.flash-back{transform:rotateY(180deg)}
+.flash-meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:14px}
+.flash-subject{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:3px 13px;font-weight:900}
+.flash-section{background:var(--navy-soft);color:var(--navy);border-radius:999px;padding:3px 13px;font-weight:700}
+.flash-issue{color:var(--muted);font-weight:700;font-size:1.02rem;margin:0 0 6px;overflow-wrap:anywhere}
+.flash-theory{font-family:"Noto Serif TC",serif;font-size:2rem;font-weight:900;line-height:1.3;margin:0 0 18px;overflow-wrap:anywhere}
+.flash-label{color:var(--accent);font-weight:900;letter-spacing:.08em;font-size:.88rem;margin:16px 0 5px}
+.flash-text{font-size:1.14rem;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.flash-hint{color:var(--muted);text-align:center;margin-top:22px;font-size:.92rem}
+.flash-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:720px;margin:14px auto 0}
+.flash-progress{text-align:center;font-weight:900;min-width:96px}
+.flash-progress .bar{height:7px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px}
+.flash-progress .bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+
+/* ---------- records ---------- */
+.rec-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.rec-stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+.rec-stat .v{font-family:"Noto Serif TC",serif;font-size:1.7rem;font-weight:900}
+.rec-stat .k{color:var(--muted);font-size:.86rem}
+.record{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:8px;flex-wrap:wrap}
+.record .t{font-weight:700;flex:1;min-width:150px;overflow-wrap:anywhere}
+.record .m{color:var(--muted);font-size:.87rem}
+.record .s{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--accent);font-size:1.25rem}
+
+/* ---------- modal & toast ---------- */
+.modal-wrap{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop{position:absolute;inset:0;background:rgba(10,12,16,.5)}
+.modal{position:relative;background:var(--surface);border-radius:18px;padding:22px;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow)}
+.modal h3{margin:0 0 8px;font-size:1.25rem}
+.modal p{color:var(--muted);margin:6px 0 12px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.toast{
+  position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(104px + var(--bottom-pad));z-index:90;
+  background:var(--ink);color:var(--bg);border-radius:999px;padding:11px 22px;font-weight:700;
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;
+  box-shadow:var(--shadow);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+
+/* ---------- home: countdown, poem, tools ---------- */
+.home-hero{background:linear-gradient(135deg,var(--accent-soft),var(--navy-soft));border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.home-hero h2{margin:0 0 4px;font-size:1.35rem}
+.poem{font-family:"Noto Serif TC",serif;font-size:1.22rem;font-weight:700;line-height:1.7;margin:8px 0 2px}
+.poem-src{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.count-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.count-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.count-box .d{font-family:"Noto Serif TC",serif;font-size:1.9rem;font-weight:900;color:var(--accent);line-height:1.15}
+.count-box .n{font-weight:700}
+.count-box .dt{color:var(--muted);font-size:.85rem}
+.count-note{color:var(--muted);font-size:.85rem;margin:10px 0 0}
+
+/* ---------- 每日使用時間 ---------- */
+.usage-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.usage-card h3{margin:0 0 4px;font-size:1.05rem}
+.usage-note{color:var(--muted);font-size:.85rem;margin:0 0 12px}
+.usage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.usage-box{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.usage-box .v{font-family:"Noto Serif TC",serif;font-size:1.35rem;font-weight:900;color:var(--accent);line-height:1.2}
+.usage-box .k{color:var(--muted);font-size:.84rem}
+.usage-week{margin-top:14px;display:grid;gap:6px}
+.usage-day{display:grid;grid-template-columns:52px 1fr 76px;align-items:center;gap:8px;font-size:.88rem}
+.usage-day .bar{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.usage-day .fill{height:100%;background:var(--accent);border-radius:999px;min-width:0}
+.usage-day .t{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:920px){.usage-grid{grid-template-columns:repeat(2,1fr)}.usage-box .v{font-size:1.2rem}}
+.tools-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.tools-card h3{margin:0 0 6px;font-size:1.05rem}
+.tools-card p{color:var(--muted);font-size:.92rem;margin:0 0 10px}
+.tool-row{display:flex;gap:8px;flex-wrap:wrap}
+.tool-row input[type="text"]{flex:1;min-width:170px}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.mark-btn[aria-pressed="true"]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.tag.marked{background:var(--warn-soft);color:var(--warn)}
+.flash-mark{margin-top:10px;text-align:center}
+.ocr-status{font-weight:700;margin-top:10px}
+.ocr-preview{max-width:100%;max-height:260px;border-radius:12px;border:1px solid var(--line);margin-top:10px}
+.gemini-settings{border:1px dashed var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.gemini-settings p{margin:6px 0}
+.ocr-theory{border:1px solid var(--line);border-radius:12px;padding:6px 12px 12px;margin-top:12px}
+.ocr-uncertain{color:#b45309;font-weight:700}
+.checkline{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px}
+.checkline input{width:20px;height:20px}
+@media (max-width:920px){
+  .count-grid{grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .count-box{padding:9px 4px}
+  .count-box .d{font-size:1.45rem}
+  .count-box .n{font-size:.9rem}
+  .tool-grid{grid-template-columns:1fr}
+  .poem{font-size:1.1rem}
+}
+
+@media (max-width:920px){
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-top:14px}
+  .side-top,.side-sync,main{grid-column:1;grid-row:auto}
+  .side-top{position:static}
+  .stats{display:none}
+  .subject-head h2{font-size:1.55rem}
+  .rec-stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .save-status .sub{display:none}
+  .btn.save{padding:12px 26px}
+  .bottombar .hide-phone{display:none}
+  .tab{padding:8px 11px;font-size:.96rem}
+  .flash-inner{min-height:400px}
+  .flash-face{padding:19px}
+  .flash-theory{font-size:1.65rem}
+  .flash-text{font-size:1.06rem}
+  .issue{padding:14px}
+  .issue-top{flex-direction:column;gap:10px}
+  .issue-title{width:100%;font-size:1.08rem;line-height:1.5;overflow-wrap:break-word;word-break:normal}
+  .issue-actions{width:100%;justify-content:flex-start;gap:6px}
+  .issue-actions .btn.small{padding:8px 14px;min-height:40px}
+  .issue-actions .icon-btn{min-width:40px;min-height:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <nav class="tabs" role="tablist" aria-label="主要功能">
+      <button class="tab" role="tab" id="tab-library" aria-selected="true" data-view="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        爭點庫</button>
+      <button class="tab" role="tab" id="tab-quiz" aria-selected="false" data-view="quiz">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        測驗</button>
+      <button class="tab" role="tab" id="tab-cards" aria-selected="false" data-view="cards">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="15" height="14" rx="2"/><path d="M18 6h1a2 2 0 0 1 2 2v9"/></svg>
+        單字卡</button>
+      <button class="tab" role="tab" id="tab-records" aria-selected="false" data-view="records">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg>
+        紀錄</button>
+    </nav>
+    <span class="stats" id="statsLine"></span>
+    <button class="btn primary" id="randomQuizBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      隨機測一題</button>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="side-top">
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="searchInput" placeholder="搜尋爭點、學說、判決、關鍵字…" aria-label="搜尋" />
+    </div>
+    <div class="chips" id="subjectChips"></div>
+  </div>
+
+  <main>
+    <section id="view-library" aria-label="爭點庫">
+
+      <div class="home-hero" id="homeHero" aria-label="考試倒數與每日詩詞"></div>
+      <div class="usage-card" id="usageCard" aria-label="每日使用時間統計"></div>
+      <div class="tools-card" aria-label="法條查詢與拍照匯入">
+        <h3>⚖️ 法條查詢</h3>
+        <p>輸入「民法184」或「民訴277」，直接跳全國法規資料庫對應條文。其他法規名稱也可以，會開法規搜尋。</p>
+        <div class="tool-row">
+          <input type="text" id="lawQuery" placeholder="例如：民法184、民訴277、刑法271" aria-label="法條查詢" />
+          <button class="btn primary" type="button" id="lawGoBtn">查法條</button>
+        </div>
+        <h3 style="margin-top:20px">📷 拍照匯入爭點（Gemini AI 辨識）</h3>
+        <p>拍手寫筆記或法典照片，Gemini 會辨識並整理成爭點格式，你確認修改後才存入。免費層不用綁卡；照片會送到 Google 辨識。</p>
+        <div class="gemini-settings">
+          <label class="fl" for="geminiKey">Gemini API 金鑰（只存這台裝置，不同步、不上雲）</label>
+          <input type="password" id="geminiKey" placeholder="貼上你的 Gemini API 金鑰" autocomplete="off" />
+          <label class="fl" for="geminiModel">模型（免費層 Flash-Lite，可改）</label>
+          <input type="text" id="geminiModel" value="gemini-3.5-flash-lite" autocomplete="off" />
+          <p id="geminiKeyHint"></p>
+          <p>還沒有金鑰？到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 用 Google 帳號免費申請，複製金鑰貼到上面即可。每台裝置要各貼一次。</p>
+        </div>
+        <div class="tool-row">
+          <label class="btn primary" for="ocrFile" style="cursor:pointer">📷 拍照／選照片辨識</label>
+          <input type="file" id="ocrFile" accept="image/*" capture="environment" hidden />
+          <button class="btn" type="button" id="ocrBasicBtn" hidden>改用基本 OCR 辨識這張</button>
+          <span class="ocr-status" id="ocrStatus" role="status" aria-live="polite"></span>
+        </div>
+        <div id="ocrBox" hidden>
+          <img class="ocr-preview" id="ocrPreview" alt="上傳的照片預覽" />
+          <label class="fl" for="ocrTitle">爭點名稱（可修改）</label>
+          <input type="text" id="ocrTitle" placeholder="例如：法人可否作為侵權行為主體" />
+          <div class="tool-grid">
+            <div><label class="fl" for="ocrSubject">科目</label><select id="ocrSubject"></select></div>
+            <div><label class="fl" for="ocrSection">環節</label><select id="ocrSection"></select></div>
+          </div>
+          <div id="ocrTheories"></div>
+          <button class="btn" type="button" id="ocrAddTheoryBtn" style="margin-top:12px">＋ 新增學說</button>
+          <label class="fl" for="ocrUncertain">看不懂／不確定的字（請對照照片確認）</label>
+          <textarea id="ocrUncertain" rows="2" placeholder="Gemini 不確定的地方會列在這裡"></textarea>
+          <label class="fl" for="ocrText">原始辨識文字（備查，可修改）</label>
+          <textarea id="ocrText" rows="6" placeholder="辨識原文會出現在這裡"></textarea>
+          <div class="tool-row" style="margin-top:12px">
+            <button class="btn primary" type="button" id="ocrSaveBtn">確認存成新爭點</button>
+            <button class="btn" type="button" id="ocrClearBtn">清除重拍</button>
+          </div>
+        </div>
+      </div>
+      <div class="nav-stack" id="navStack">
+        <nav class="section-nav" id="sectionNav" aria-label="環節目錄"></nav>
+        <div class="issue-nav" id="issueNav" aria-label="爭點目錄" hidden></div>
+      </div>
+      <div class="lib-toolbar">
+        <span id="libHint" style="color:var(--muted);font-size:.92rem"></span>
+        <span class="spacer"></span>
+        <button class="btn primary" id="addIssueBtn" type="button">＋ 新增爭點</button>
+      </div>
+      <div id="libraryList"></div>
+    </section>
+
+    <section id="view-quiz" aria-label="測驗" hidden>
+      <div id="quizRoot"></div>
+    </section>
+
+    <section id="view-cards" aria-label="單字卡複習" hidden>
+      <div id="cardsRoot"></div>
+    </section>
+
+    <section id="view-records" aria-label="測驗紀錄" hidden>
+      <div id="recordsRoot"></div>
+    </section>
+  </main>
+
+  <div class="side-sync">
+    <div class="card">
+      <h3>換裝置傳資料</h3>
+      <p>資料存在這台裝置的瀏覽器裡。換手機、平板或電腦時，先在舊裝置匯出，再到新裝置匯入。</p>
+      <div class="sync-grid">
+        <button class="btn" id="exportBtn" type="button">匯出 JSON</button>
+        <button class="btn" id="importBtn" type="button">匯入 JSON</button>
+        <button class="btn" id="copyJsonBtn" type="button">複製 JSON</button>
+        <button class="btn" id="pasteJsonBtn" type="button">貼上匯入</button>
+        <button class="btn wide" id="downloadHtmlBtn" type="button">下載離線版 HTML（含目前資料）</button>
+      </div>
+      <details class="help">
+        <summary>自動雲端同步已開啟：任一裝置打爭點按儲存，其他裝置自動收到，不用匯出入。怎麼加到主畫面？</summary>
+        <ul>
+          <li>iPhone／iPad：用 Safari 開啟 → 分享 →「加入主畫面」。</li>
+          <li>Android：Chrome 右上選單 →「加到主畫面」。</li>
+          <li>電腦：Chrome 網址列右邊的安裝圖示，或把這個頁面加入書籤。</li>
+          <li>離線版 HTML 下載後，傳到其他裝置直接用瀏覽器打開就能用，不用登入。</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<footer class="bottombar">
+  <div class="bottombar-in">
+    <div class="save-status" role="status" aria-live="polite">
+      <span class="dot" id="saveDot"></span>
+      <span class="txt" id="saveText">已儲存</span>
+      <span class="sub" id="saveSub"></span>
+    </div>
+    <button class="btn hide-phone" id="exportBtn2" type="button">匯出</button>
+    <button class="btn hide-phone" id="importBtn2" type="button">匯入</button>
+    <button class="btn primary save" id="saveBtn" type="button">儲存</button>
+  </div>
+</footer>
+
+<div id="sheetRoot"></div>
+<div id="modalRoot"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept=".json,application/json,text/plain" hidden />
+
+<script>
+"use strict";
+/* ================= 資料層 ================= */
+var MAIN_KEY = "fakedian.main.v1";
+var DRAFT_KEY = "fakedian.draft.v1";
+var QUIZ_KEY = "fakedian.quiz.v1";
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,9); }
+function nowTime(ts){
+  var d = new Date(ts || Date.now());
+  function p(n){ return (n<10?"0":"")+n; }
+  return p(d.getHours())+":"+p(d.getMinutes());
+}
+function nowTimeSec(ts){
+  var d = new Date(ts || Date.now());
+  function p(n){ return (n<10?"0":"")+n; }
+  return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function blankTheory(){ return {id:uid(),name:"",thesis:"",judgment:"",content:"",flagged:false}; }
+function seedState(){
+  return {
+    subjects:[{id:uid(),name:"民法",sections:[{id:uid(),name:"總則",issues:[]}]}],
+    records:[]
+  };
+}
+function normalize(raw){
+  var out = {subjects:[],records:[]};
+  if(!raw || typeof raw!=="object") return seedState();
+  var subs = Array.isArray(raw.subjects)?raw.subjects:[];
+  subs.forEach(function(s){
+    if(!s || typeof s!=="object") return;
+    var subj = {id:String(s.id||uid()),name:String(s.name||"未命名科目"),sections:[]};
+    (Array.isArray(s.sections)?s.sections:[]).forEach(function(sec){
+      if(!sec || typeof sec!=="object") return;
+      var section = {id:String(sec.id||uid()),name:String(sec.name||"未命名環節"),issues:[]};
+      (Array.isArray(sec.issues)?sec.issues:[]).forEach(function(it){
+        if(!it || typeof it!=="object") return;
+        var issue = {id:String(it.id||uid()),title:String(it.title||""),theories:[]};
+        (Array.isArray(it.theories)?it.theories:[]).forEach(function(t){
+          if(!t || typeof t!=="object") return;
+          issue.theories.push({
+            id:String(t.id||uid()),name:String(t.name||""),thesis:String(t.thesis||""),
+            judgment:String(t.judgment||""),content:String(t.content||""),flagged:!!t.flagged
+          });
+        });
+        section.issues.push(issue);
+      });
+      subj.sections.push(section);
+    });
+    out.subjects.push(subj);
+  });
+  (Array.isArray(raw.records)?raw.records:[]).forEach(function(r){
+    if(!r || typeof r!=="object") return;
+    out.records.push({
+      id:String(r.id||uid()),at:Number(r.at)||Date.now(),
+      issueId:String(r.issueId||""),issueTitle:String(r.issueTitle||""),
+      subject:String(r.subject||""),section:String(r.section||""),
+      score:Number(r.score)||0,
+      ratings:Array.isArray(r.ratings)?r.ratings.map(String):[]
+    });
+  });
+  if(!out.subjects.length) out.subjects = seedState().subjects;
+  return out;
+}
+function readJSON(key){
+  try{ var v = localStorage.getItem(key); return v?JSON.parse(v):null; }
+  catch(e){ return null; }
+}
+function writeJSON(key,val){
+  try{ localStorage.setItem(key,JSON.stringify(val)); return true; }
+  catch(e){ return false; }
+}
+
+var state, dirty = false, savedAt = null, draftAt = null;
+(function loadInitial(){
+  var main = readJSON(MAIN_KEY);
+  var draft = readJSON(DRAFT_KEY);
+  if(draft && draft.state && (!main || (draft.draftAt||0) >= (main.savedAt||0))){
+    state = normalize(draft.state);
+    dirty = !!draft.dirty;
+    savedAt = main ? main.savedAt : (draft.savedAt||null);
+    draftAt = draft.draftAt||null;
+  }else if(main && main.state){
+    state = normalize(main.state);
+    savedAt = main.savedAt||null;
+    dirty = false;
+  }else if(window.__SEED__){
+    state = normalize(window.__SEED__);
+    dirty = true;
+  }else{
+    state = seedState();
+    dirty = false;
+  }
+})();
+
+var draftTimer = null;
+function persistDraft(immediate){
+  function run(){
+    draftAt = Date.now();
+    writeJSON(DRAFT_KEY,{state:state,dirty:dirty,savedAt:savedAt,draftAt:draftAt});
+    renderSaveStatus();
+  }
+  if(immediate){ run(); return; }
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(run,350);
+}
+function markDirty(){
+  dirty = true;
+  renderSaveStatus();
+  persistDraft(false);
+}
+function saveAll(showToast){
+  savedAt = Date.now();
+  dirty = false;
+  var ok = writeJSON(MAIN_KEY,{state:state,savedAt:savedAt});
+  writeJSON(DRAFT_KEY,{state:state,dirty:false,savedAt:savedAt,draftAt:savedAt});
+  draftAt = savedAt;
+  renderSaveStatus();
+  if(showToast !== false) toast(ok ? "已儲存 "+nowTime(savedAt) : "儲存失敗：瀏覽器空間不足，請先匯出 JSON");
+  return ok;
+}
+function renderSaveStatus(){
+  var dot = document.getElementById("saveDot");
+  var txt = document.getElementById("saveText");
+  var sub = document.getElementById("saveSub");
+  if(dirty){
+    dot.className = "dot dirty";
+    txt.textContent = "有未儲存的變更";
+    sub.textContent = draftAt ? "草稿已自動保留 "+nowTimeSec(draftAt) : "草稿會自動保留";
+  }else{
+    dot.className = "dot";
+    txt.textContent = savedAt ? "已儲存 "+nowTime(savedAt) : "已儲存";
+    sub.textContent = "資料保存在這台裝置";
+  }
+}
+
+/* ================= 查詢 ================= */
+function allIssues(){
+  var out = [];
+  state.subjects.forEach(function(s){
+    s.sections.forEach(function(sec){
+      sec.issues.forEach(function(it){
+        out.push({subject:s,section:sec,issue:it});
+      });
+    });
+  });
+  return out;
+}
+function findIssue(issueId){
+  var found = null;
+  allIssues().forEach(function(x){ if(x.issue.id===issueId) found = x; });
+  return found;
+}
+function counts(){
+  var sec=0,iss=0,the=0;
+  state.subjects.forEach(function(s){
+    sec += s.sections.length;
+    s.sections.forEach(function(x){
+      iss += x.issues.length;
+      x.issues.forEach(function(i){ the += i.theories.length; });
+    });
+  });
+  return {subjects:state.subjects.length,sections:sec,issues:iss,theories:the,records:state.records.length};
+}
+function moveIn(arr,id,dir){
+  var i = -1;
+  arr.forEach(function(x,idx){ if(x.id===id) i=idx; });
+  var j = i+dir;
+  if(i<0 || j<0 || j>=arr.length) return false;
+  var tmp = arr[i]; arr[i]=arr[j]; arr[j]=tmp;
+  return true;
+}
+
+/* ================= 通用 UI ================= */
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast show";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = "toast"; },2600);
+}
+var modalCallback = null;
+function openModal(html){
+  document.getElementById("modalRoot").innerHTML =
+    '<div class="modal-wrap"><div class="modal-backdrop" data-act="modal-close"></div>'+
+    '<div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';
+  var first = document.querySelector(".modal input,.modal textarea,.modal button");
+  if(first) setTimeout(function(){ first.focus(); if(first.select) first.select(); },30);
+}
+function closeModal(){
+  document.getElementById("modalRoot").innerHTML = "";
+  modalCallback = null;
+}
+function confirmDialog(title,body,okLabel,onOk){
+  modalCallback = onOk;
+  openModal("<h3>"+esc(title)+"</h3><p>"+esc(body)+"</p>"+
+    '<div class="modal-actions"><button class="btn" type="button" data-act="modal-close">取消</button>'+
+    '<button class="btn primary" type="button" data-act="modal-ok">'+esc(okLabel)+"</button></div>");
+}
+function nameDialog(title,label,value,onSave){
+  modalCallback = function(){
+    var v = document.getElementById("nameInput").value.trim();
+    if(!v){ toast("名稱不能空白"); return false; }
+    onSave(v);
+    return true;
+  };
+  openModal("<h3>"+esc(title)+"</h3>"+
+    '<label class="fl" for="nameInput">'+esc(label)+"</label>"+
+    '<input type="text" id="nameInput" value="'+esc(value||"")+'" />'+
+    '<div class="modal-actions"><button class="btn" type="button" data-act="modal-close">取消</button>'+
+    '<button class="btn primary" type="button" data-act="modal-ok">確定</button></div>');
+}
+document.getElementById("modalRoot").addEventListener("click",function(e){
+  var btn = e.target.closest("[data-act]");
+  if(!btn) return;
+  if(btn.dataset.act==="modal-close") closeModal();
+  if(btn.dataset.act==="modal-ok" && modalCallback){
+    var keep = modalCallback() === false;
+    if(!keep) closeModal();
+  }
+});
+document.getElementById("modalRoot").addEventListener("keydown",function(e){
+  if(e.key==="Enter" && e.target.id==="nameInput"){
+    e.preventDefault();
+    var ok = document.querySelector('[data-act="modal-ok"]');
+    if(ok) ok.click();
+  }
+  if(e.key==="Escape") closeModal();
+});
+
+var ICON = {
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>'
+};
+function sortBtns(kind,id,index,len){
+  return '<button class="icon-btn" type="button" data-act="'+kind+'-up" data-id="'+id+'" aria-label="上移" '+(index===0?"disabled":"")+">"+ICON.up+"</button>"+
+         '<button class="icon-btn" type="button" data-act="'+kind+'-down" data-id="'+id+'" aria-label="下移" '+(index===len-1?"disabled":"")+">"+ICON.down+"</button>";
+}
+
+/* ================= 爭點庫 ================= */
+var view = "library";
+var filterSubjectId = "all";
+var searchQuery = "";
+var expandedIssues = {};
+
+function switchView(v){
+  view = v;
+  ["library","quiz","cards","records"].forEach(function(name){
+    document.getElementById("view-"+name).hidden = name!==v;
+    document.getElementById("tab-"+name).setAttribute("aria-selected",name===v?"true":"false");
+  });
+  if(v==="quiz") renderQuiz();
+  if(v==="cards") renderCards();
+  if(v==="records") renderRecords();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click",function(){ switchView(t.dataset.view); });
+});
+
+function renderStats(){
+  var c = counts();
+  document.getElementById("statsLine").textContent =
+    c.subjects+" 科目・"+c.sections+" 環節・"+c.issues+" 爭點・"+c.theories+" 學說・測驗 "+c.records+" 次";
+  document.getElementById("libHint").textContent = searchQuery
+    ? "搜尋「"+searchQuery+"」的結果"
+    : "科目 ＞ 環節 ＞ 爭點 ＞ 學說，點編輯填內容，底部按儲存。";
+}
+function renderChips(){
+  var c = counts();
+  var html = '<button class="chip" type="button" data-chip="all" aria-pressed="'+(filterSubjectId==="all")+'">全部科目<span class="n">'+c.issues+"</span></button>";
+  state.subjects.forEach(function(s){
+    var n = 0;
+    s.sections.forEach(function(sec){ n += sec.issues.length; });
+    html += '<button class="chip" type="button" data-chip="'+s.id+'" aria-pressed="'+(filterSubjectId===s.id)+'">'+esc(s.name)+'<span class="n">'+n+"</span></button>";
+  });
+  html += '<button class="chip" type="button" data-act="add-subject">＋ 科目</button>';
+  document.getElementById("subjectChips").innerHTML = html;
+}
+function issueMatches(x){
+  if(!searchQuery) return true;
+  var q = searchQuery.toLowerCase();
+  var hay = [x.subject.name,x.section.name,x.issue.title];
+  x.issue.theories.forEach(function(t){ hay.push(t.name,t.thesis,t.judgment,t.content); });
+  return hay.join("\n").toLowerCase().indexOf(q) >= 0;
+}
+function theoryView(t,i){
+  function row(k,v){
+    if(!v) return "";
+    return '<div class="field-row"><span class="k">'+k+'</span><span class="v">'+esc(v)+"</span></div>";
+  }
+  var body = row("主旨",t.thesis)+row("判決",t.judgment)+row("內容",t.content);
+  if(!body) body = '<p style="color:var(--muted);margin:4px 0">尚未填寫，點「編輯」補上主旨、判決與內容。</p>';
+  return '<div class="theory-view"><h4><span class="idx">'+(i+1)+"</span>"+esc(t.name||"未命名學說")+"</h4>"+body+"</div>";
+}
+function renderLibrary(){
+  renderStats(); renderChips(); renderHome(); renderOcrTargets();
+  var html = "";
+  var anyShown = false;
+  var navEntries = [];
+  state.subjects.forEach(function(subj,si){
+    if(filterSubjectId!=="all" && filterSubjectId!==subj.id && !searchQuery) return;
+    var subjIssues = 0;
+    subj.sections.forEach(function(sec){ subjIssues += sec.issues.length; });
+    var subjHtml = "";
+    var subjHasMatch = false;
+    subj.sections.forEach(function(sec,seci){
+      var shown = sec.issues.filter(function(it){
+        return issueMatches({subject:subj,section:sec,issue:it});
+      });
+      if(searchQuery && !shown.length) return;
+      subjHasMatch = true;
+      navEntries.push({subject:subj,section:sec,issues:shown});
+      subjHtml += '<div class="section-block" id="sec-'+sec.id+'" data-section-id="'+sec.id+'"><div class="section-head">'+
+        "<h3>"+esc(sec.name)+'</h3><span class="count">'+sec.issues.length+" 個爭點</span>"+
+        '<span class="actions">'+
+        '<button class="btn ghost small" type="button" data-act="add-issue" data-subject="'+subj.id+'" data-section="'+sec.id+'">＋ 爭點</button>'+
+        '<button class="icon-btn" type="button" data-act="rename-section" data-id="'+sec.id+'" aria-label="重新命名環節">'+ICON.edit+"</button>"+
+        sortBtns("section",sec.id,seci,subj.sections.length)+
+        '<button class="icon-btn danger" type="button" data-act="delete-section" data-id="'+sec.id+'" aria-label="刪除環節">'+ICON.trash+"</button>"+
+        "</span></div>";
+      if(!shown.length){
+        subjHtml += '<div class="empty"><div class="big">這個環節還沒有爭點</div>'+
+          "<p>把考試會考的爭點加進來，再逐一填上各學說的主旨、判決與內容。</p>"+
+          '<button class="btn primary" type="button" data-act="add-issue" data-subject="'+subj.id+'" data-section="'+sec.id+'">＋ 新增第一個爭點</button></div>';
+      }
+      shown.forEach(function(it){
+        var realIndex = sec.issues.indexOf(it);
+        var expanded = !!expandedIssues[it.id];
+        var tags = it.theories.length
+          ? it.theories.map(function(t){ return '<span class="tag'+(t.flagged?' marked':'')+'">'+(t.flagged?'★ ':'')+esc(t.name||"未命名學說")+"</span>"; }).join("")
+          : '<span class="tag empty">尚無學說</span>';
+        var preview = "";
+        if(!expanded){
+          var first = it.theories.filter(function(t){ return t.thesis; })[0];
+          if(first) preview = '<p class="issue-preview">'+esc(first.thesis)+"</p>";
+        }
+        subjHtml += '<article class="issue" id="issue-'+it.id+'" data-issue-id="'+it.id+'" data-section-id="'+sec.id+'"><div class="issue-top">'+
+          '<h4 class="issue-title">'+esc(it.title||"未命名爭點")+"</h4>"+
+          '<span class="issue-actions">'+
+          '<button class="btn small" type="button" data-act="quiz-issue" data-id="'+it.id+'">'+ICON.target+" 測驗</button>"+
+          '<button class="btn small" type="button" data-act="edit-issue" data-id="'+it.id+'">'+ICON.edit+" 編輯</button>"+
+          sortBtns("issue",it.id,realIndex,sec.issues.length)+
+          '<button class="icon-btn danger" type="button" data-act="delete-issue" data-id="'+it.id+'" aria-label="刪除爭點">'+ICON.trash+"</button>"+
+          "</span></div>"+
+          '<div class="theory-tags">'+tags+"</div>"+preview+
+          (expanded ? it.theories.map(theoryView).join("") : "")+
+          '<button class="btn ghost small" type="button" data-act="toggle-issue" data-id="'+it.id+'" style="margin-top:8px">'+
+          (expanded?"收合學說":"展開學說（"+it.theories.length+"）")+"</button>"+
+          "</article>";
+      });
+      subjHtml += "</div>";
+    });
+    if(searchQuery && !subjHasMatch) return;
+    anyShown = true;
+    html += '<div class="subject-head"><h2>'+esc(subj.name)+'</h2>'+
+      '<span class="count">'+subjIssues+" 個爭點</span>"+
+      '<span class="actions">'+
+      '<button class="btn ghost small" type="button" data-act="add-section" data-id="'+subj.id+'">＋ 環節</button>'+
+      '<button class="btn ghost small" type="button" data-act="add-issue" data-subject="'+subj.id+'">＋ 爭點</button>'+
+      '<button class="icon-btn" type="button" data-act="rename-subject" data-id="'+subj.id+'" aria-label="重新命名科目">'+ICON.edit+"</button>"+
+      sortBtns("subject",subj.id,si,state.subjects.length)+
+      '<button class="icon-btn danger" type="button" data-act="delete-subject" data-id="'+subj.id+'" aria-label="刪除科目">'+ICON.trash+"</button>"+
+      "</span></div>";
+    if(!subj.sections.length){
+      html += '<div class="empty"><div class="big">先加一個環節</div>'+
+        "<p>例如總則、債編、物權編。環節底下再放爭點。</p>"+
+        '<button class="btn primary" type="button" data-act="add-section" data-id="'+subj.id+'">＋ 新增環節</button></div>';
+    }else{
+      html += subjHtml;
+    }
+  });
+  if(!anyShown){
+    html = '<div class="empty"><div class="big">找不到符合的爭點</div>'+
+      "<p>換個關鍵字試試，或清除搜尋看全部。</p>"+
+      '<button class="btn" type="button" data-act="clear-search">清除搜尋</button></div>';
+  }
+  document.getElementById("libraryList").innerHTML = html;
+  renderSectionNav(navEntries);
+}
+
+/* ================= 環節導覽 ================= */
+var activeSectionId = "";
+var openSectionId = "";      /* 第二層爭點列目前展開的環節 */
+var activeIssueId = "";
+var lastNavEntries = [];
+function measureTopbar(){
+  var tb = document.querySelector(".topbar");
+  if(tb) document.documentElement.style.setProperty("--topbar-h", tb.offsetHeight+"px");
+}
+function measureNavStack(){
+  var stack = document.getElementById("navStack");
+  if(stack) document.documentElement.style.setProperty("--nav-stack-h", stack.offsetHeight+"px");
+}
+function renderSectionNav(entries){
+  var nav = document.getElementById("sectionNav");
+  if(!nav) return;
+  lastNavEntries = entries;
+  if(openSectionId && !entries.some(function(en){ return en.section.id===openSectionId; })) openSectionId = "";
+  if(!entries.length){
+    nav.innerHTML = ""; nav.hidden = true;
+    renderIssueNav(); measureNavStack(); return;
+  }
+  nav.hidden = false;
+  var multiSubject = filterSubjectId==="all" || !!searchQuery;
+  var html = '<span class="nav-label">環節目錄</span>';
+  var lastSubjectId = "";
+  entries.forEach(function(en){
+    if(multiSubject && en.subject.id!==lastSubjectId){
+      html += '<span class="nav-subject">'+esc(en.subject.name)+"</span>";
+      lastSubjectId = en.subject.id;
+    }
+    html += '<button class="section-nav-btn'+(en.section.id===activeSectionId?" active":"")+
+      '" type="button" data-nav-section="'+en.section.id+'" aria-expanded="'+(en.section.id===openSectionId)+'">'+esc(en.section.name)+
+      '<span class="n">'+en.issues.length+"</span></button>";
+  });
+  nav.innerHTML = html;
+  renderIssueNav();
+  measureNavStack();
+}
+function renderIssueNav(){
+  var bar = document.getElementById("issueNav");
+  if(!bar) return;
+  var entry = lastNavEntries.filter(function(en){ return en.section.id===openSectionId; })[0];
+  if(!entry){ bar.innerHTML = ""; bar.hidden = true; return; }
+  bar.hidden = false;
+  var html = '<span class="nav-label">爭點</span>';
+  if(!entry.issues.length){
+    html += '<span class="nav-empty">這個環節還沒有爭點</span>';
+  }else{
+    entry.issues.forEach(function(it,i){
+      html += '<button class="issue-nav-btn'+(it.id===activeIssueId?" active":"")+
+        '" type="button" data-nav-issue="'+it.id+'" title="'+esc(it.title||"未命名爭點")+'">'+
+        '<span class="no">'+(i+1)+"</span>"+esc(it.title||"未命名爭點")+"</button>";
+    });
+  }
+  bar.innerHTML = html;
+}
+function setActiveIssue(id,scrollNav){
+  activeIssueId = id || "";
+  var bar = document.getElementById("issueNav");
+  if(!bar) return;
+  bar.querySelectorAll(".issue-nav-btn").forEach(function(b){
+    b.classList.toggle("active", b.dataset.navIssue===activeIssueId);
+  });
+  if(scrollNav && activeIssueId){
+    var btn = bar.querySelector('[data-nav-issue="'+activeIssueId+'"]');
+    if(btn){
+      var target = btn.offsetLeft - bar.clientWidth/2 + btn.clientWidth/2;
+      bar.scrollTo({left:Math.max(0,target),behavior:"smooth"});
+    }
+  }
+}
+function setActiveSection(id,scrollNav){
+  if(!id) return;
+  activeSectionId = id;
+  var nav = document.getElementById("sectionNav");
+  if(!nav) return;
+  nav.querySelectorAll(".section-nav-btn").forEach(function(b){
+    b.classList.toggle("active", b.dataset.navSection===id);
+  });
+  if(scrollNav){
+    var btn = nav.querySelector('[data-nav-section="'+id+'"]');
+    if(btn){
+      var target = btn.offsetLeft - nav.clientWidth/2 + btn.clientWidth/2;
+      nav.scrollTo({left:Math.max(0,target),behavior:"smooth"});
+    }
+  }
+}
+document.getElementById("sectionNav").addEventListener("click",function(e){
+  var btn = e.target.closest("[data-nav-section]");
+  if(!btn) return;
+  var id = btn.dataset.navSection;
+  if(openSectionId===id){
+    /* 再點同一個環節：收起第二層爭點列 */
+    openSectionId = "";
+    document.querySelectorAll(".section-nav-btn").forEach(function(b){
+      b.setAttribute("aria-expanded", b.dataset.navSection===openSectionId ? "true" : "false");
+    });
+    renderIssueNav(); measureNavStack();
+    return;
+  }
+  openSectionId = id;
+  setActiveSection(id,true);
+  document.querySelectorAll(".section-nav-btn").forEach(function(b){
+    b.setAttribute("aria-expanded", b.dataset.navSection===id ? "true" : "false");
+  });
+  renderIssueNav(); measureNavStack();
+  var el = document.getElementById("sec-"+id);
+  if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("issueNav").addEventListener("click",function(e){
+  var btn = e.target.closest("[data-nav-issue]");
+  if(!btn) return;
+  var el = document.getElementById("issue-"+btn.dataset.navIssue);
+  if(!el) return;
+  setActiveIssue(btn.dataset.navIssue,true);
+  el.scrollIntoView({behavior:"smooth",block:"start"});
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
+  setTimeout(function(){ el.classList.remove("flash"); },1700);
+});
+var navSpyTicking = false;
+window.addEventListener("scroll",function(){
+  if(view!=="library" || navSpyTicking) return;
+  navSpyTicking = true;
+  requestAnimationFrame(function(){
+    navSpyTicking = false;
+    var blocks = document.querySelectorAll(".section-block");
+    if(!blocks.length) return;
+    var tb = document.querySelector(".topbar");
+    var line = (tb?tb.offsetHeight:64) + 90;
+    var current = blocks[0].dataset.sectionId;
+    blocks.forEach(function(b){
+      if(b.getBoundingClientRect().top <= line) current = b.dataset.sectionId;
+    });
+    if(current && current!==activeSectionId) setActiveSection(current,true);
+    if(openSectionId){
+      var cards = document.querySelectorAll('.issue[data-section-id="'+openSectionId+'"]');
+      var curIssue = "";
+      cards.forEach(function(c){
+        if(c.getBoundingClientRect().top <= line+40) curIssue = c.dataset.issueId;
+      });
+      if(curIssue && curIssue!==activeIssueId) setActiveIssue(curIssue,true);
+    }
+  });
+},{passive:true});
+window.addEventListener("resize",function(){ measureTopbar(); measureNavStack(); });
+measureTopbar();
+document.getElementById("searchInput").addEventListener("input",function(e){
+  searchQuery = e.target.value.trim();
+  renderLibrary();
+});
+document.getElementById("subjectChips").addEventListener("click",function(e){
+  var chip = e.target.closest("[data-chip]");
+  if(chip){ filterSubjectId = chip.dataset.chip; renderLibrary(); return; }
+  var btn = e.target.closest("[data-act]");
+  if(btn && btn.dataset.act==="add-subject") addSubject();
+});
+
+/* ================= 新增 / 刪除 / 排序 ================= */
+function addSubject(){
+  nameDialog("新增科目","科目名稱（例如：刑法、行政法）","",function(name){
+    var s = {id:uid(),name:name,sections:[]};
+    state.subjects.push(s);
+    filterSubjectId = s.id;
+    markDirty(); renderLibrary();
+    toast("已新增科目「"+name+"」，記得按底部儲存");
+  });
+}
+function addSection(subjectId){
+  var subj = state.subjects.filter(function(s){ return s.id===subjectId; })[0];
+  if(!subj) return;
+  nameDialog("新增環節","環節名稱（例如：總則、債編、物權編）","",function(name){
+    subj.sections.push({id:uid(),name:name,issues:[]});
+    markDirty(); renderLibrary();
+    toast("已新增環節「"+name+"」");
+  });
+}
+function addIssue(subjectId,sectionId){
+  var subj = state.subjects.filter(function(s){ return s.id===subjectId; })[0]
+    || state.subjects.filter(function(s){ return s.id===filterSubjectId; })[0]
+    || state.subjects[0];
+  if(!subj){ toast("先新增一個科目"); return; }
+  var sec = subj.sections.filter(function(s){ return s.id===sectionId; })[0] || subj.sections[0];
+  if(!sec){
+    sec = {id:uid(),name:"未分類",issues:[]};
+    subj.sections.push(sec);
+  }
+  var issue = {id:uid(),title:"",theories:[blankTheory()]};
+  sec.issues.push(issue);
+  expandedIssues[issue.id] = true;
+  markDirty(); renderLibrary();
+  openEditor(issue.id,true);
+}
+document.getElementById("addIssueBtn").addEventListener("click",function(){ addIssue(); });
+
+function handleLibraryAction(act,id,btn){
+  var x, subj, sec;
+  function findSubjectOfSection(sectionId){
+    var r = null;
+    state.subjects.forEach(function(s){
+      s.sections.forEach(function(sc){ if(sc.id===sectionId) r = {subject:s,section:sc}; });
+    });
+    return r;
+  }
+  switch(act){
+    case "clear-search":
+      searchQuery = ""; document.getElementById("searchInput").value = ""; renderLibrary(); break;
+    case "add-section": addSection(id); break;
+    case "add-issue": addIssue(btn.dataset.subject,btn.dataset.section); break;
+    case "toggle-issue": expandedIssues[id] = !expandedIssues[id]; renderLibrary(); break;
+    case "edit-issue": openEditor(id); break;
+    case "quiz-issue": startQuiz(id); break;
+    case "rename-subject":
+      subj = state.subjects.filter(function(s){ return s.id===id; })[0];
+      if(subj) nameDialog("重新命名科目","科目名稱",subj.name,function(name){
+        subj.name = name; markDirty(); renderLibrary();
+      });
+      break;
+    case "delete-subject":
+      subj = state.subjects.filter(function(s){ return s.id===id; })[0];
+      if(!subj) break;
+      var n = 0; subj.sections.forEach(function(s){ n += s.issues.length; });
+      confirmDialog("刪除科目「"+subj.name+"」？",
+        "底下 "+subj.sections.length+" 個環節、"+n+" 個爭點會一起刪除。刪除後要按底部儲存才會正式存檔，刪錯可以先不要儲存、重新整理頁面回復。",
+        "刪除科目",function(){
+          state.subjects = state.subjects.filter(function(s){ return s.id!==id; });
+          if(!state.subjects.length) state.subjects = seedState().subjects;
+          if(filterSubjectId===id) filterSubjectId = "all";
+          markDirty(); renderLibrary(); toast("已刪除科目");
+        });
+      break;
+    case "subject-up": if(moveIn(state.subjects,id,-1)){ markDirty(); renderLibrary(); } break;
+    case "subject-down": if(moveIn(state.subjects,id,1)){ markDirty(); renderLibrary(); } break;
+    case "rename-section":
+      x = findSubjectOfSection(id);
+      if(x) nameDialog("重新命名環節","環節名稱",x.section.name,function(name){
+        x.section.name = name; markDirty(); renderLibrary();
+      });
+      break;
+    case "delete-section":
+      x = findSubjectOfSection(id);
+      if(!x) break;
+      confirmDialog("刪除環節「"+x.section.name+"」？",
+        "底下 "+x.section.issues.length+" 個爭點會一起刪除。刪錯可以先不要儲存、重新整理頁面回復。",
+        "刪除環節",function(){
+          x.subject.sections = x.subject.sections.filter(function(s){ return s.id!==id; });
+          markDirty(); renderLibrary(); toast("已刪除環節");
+        });
+      break;
+    case "section-up":
+      x = findSubjectOfSection(id);
+      if(x && moveIn(x.subject.sections,id,-1)){ markDirty(); renderLibrary(); } break;
+    case "section-down":
+      x = findSubjectOfSection(id);
+      if(x && moveIn(x.subject.sections,id,1)){ markDirty(); renderLibrary(); } break;
+    case "delete-issue":
+      x = findIssue(id);
+      if(!x) break;
+      confirmDialog("刪除爭點「"+(x.issue.title||"未命名爭點")+"」？",
+        "底下 "+x.issue.theories.length+" 個學說會一起刪除。刪錯可以先不要儲存、重新整理頁面回復。",
+        "刪除爭點",function(){
+          x.section.issues = x.section.issues.filter(function(i){ return i.id!==id; });
+          markDirty(); renderLibrary(); toast("已刪除爭點");
+        });
+      break;
+    case "issue-up":
+      x = findIssue(id);
+      if(x && moveIn(x.section.issues,id,-1)){ markDirty(); renderLibrary(); } break;
+    case "issue-down":
+      x = findIssue(id);
+      if(x && moveIn(x.section.issues,id,1)){ markDirty(); renderLibrary(); } break;
+  }
+}
+document.getElementById("libraryList").addEventListener("click",function(e){
+  var btn = e.target.closest("[data-act]");
+  if(btn) handleLibraryAction(btn.dataset.act,btn.dataset.id,btn);
+});
+
+/* ================= 爭點編輯器 ================= */
+var editingIssueId = null;
+function openEditor(issueId,isNew){
+  var x = findIssue(issueId);
+  if(!x) return;
+  editingIssueId = issueId;
+  renderEditor();
+  if(isNew){
+    setTimeout(function(){
+      var el = document.getElementById("issueTitleInput");
+      if(el) el.focus();
+    },60);
+  }
+}
+function closeEditor(){
+  editingIssueId = null;
+  document.getElementById("sheetRoot").innerHTML = "";
+  renderLibrary();
+}
+function renderEditor(){
+  var x = findIssue(editingIssueId);
+  if(!x){ closeEditor(); return; }
+  var it = x.issue;
+  var theoriesHtml = it.theories.map(function(t,i){
+    return '<div class="theory-edit" data-theory="'+t.id+'">'+
+      '<div class="theory-edit-head"><span class="no">學說 '+(i+1)+"</span>"+
+      sortBtns("theory",t.id,i,it.theories.length)+
+      '<button class="icon-btn danger" type="button" data-eact="delete-theory" data-id="'+t.id+'" aria-label="刪除學說">'+ICON.trash+"</button></div>"+
+      '<label class="fl">學說名稱<span class="hint">例如：肯定說、否定說、折衷說</span></label>'+
+      '<input type="text" data-field="name" value="'+esc(t.name)+'" placeholder="學說名稱" />'+
+      '<label class="fl">主旨<span class="hint">一句話結論</span></label>'+
+      '<textarea data-field="thesis" rows="2" placeholder="這個學說主張什麼？">'+esc(t.thesis)+"</textarea>"+
+      '<label class="fl">判決<span class="hint">字號、要旨，實務採哪一說</span></label>'+
+      '<textarea data-field="judgment" rows="2" placeholder="例如：最高法院○○年度台上字第○○號">'+esc(t.judgment)+"</textarea>"+
+      '<label class="fl">內容<span class="hint">理由、批評、適用範圍，默寫測驗會用這裡出題</span></label>'+
+      '<textarea data-field="content" rows="5" placeholder="把要背下來的內容寫在這裡">'+esc(t.content)+"</textarea>"+
+      "</div>";
+  }).join("");
+  document.getElementById("sheetRoot").innerHTML =
+    '<div class="sheet-wrap"><div class="sheet-backdrop" data-eact="close"></div>'+
+    '<div class="sheet" role="dialog" aria-modal="true" aria-label="編輯爭點"><div class="sheet-in">'+
+    '<div class="sheet-head"><h2>編輯爭點</h2>'+
+    '<button class="btn" type="button" data-eact="close">完成返回</button></div>'+
+    '<p class="crumb">'+esc(x.subject.name)+" ＞ "+esc(x.section.name)+"　・　打字會自動保留草稿，改完按底部「儲存」正式存檔。</p>"+
+    '<label class="fl" for="issueTitleInput">爭點名稱</label>'+
+    '<input type="text" id="issueTitleInput" value="'+esc(it.title)+'" placeholder="例如：無權代理之效力" />'+
+    theoriesHtml+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">'+
+    '<button class="btn dark" type="button" data-eact="add-theory">＋ 新增學說</button>'+
+    '<button class="btn danger-ghost" type="button" data-eact="delete-issue">刪除這個爭點</button>'+
+    "</div></div></div></div>";
+}
+document.getElementById("sheetRoot").addEventListener("input",function(e){
+  var x = findIssue(editingIssueId);
+  if(!x) return;
+  if(e.target.id==="issueTitleInput"){
+    x.issue.title = e.target.value;
+    markDirty();
+    return;
+  }
+  var box = e.target.closest("[data-theory]");
+  var field = e.target.dataset.field;
+  if(box && field){
+    var t = x.issue.theories.filter(function(y){ return y.id===box.dataset.theory; })[0];
+    if(t){ t[field] = e.target.value; markDirty(); }
+  }
+});
+document.getElementById("sheetRoot").addEventListener("click",function(e){
+  var btn = e.target.closest("[data-eact],[data-act]");
+  if(!btn) return;
+  var x = findIssue(editingIssueId);
+  var act = btn.dataset.eact || btn.dataset.act;
+  if(act==="close"){ closeEditor(); return; }
+  if(!x) return;
+  if(act==="add-theory"){
+    x.issue.theories.push(blankTheory());
+    markDirty(); renderEditor();
+    var sheet = document.querySelector(".sheet");
+    if(sheet) sheet.scrollTop = sheet.scrollHeight;
+  }
+  if(act==="delete-theory"){
+    var t = x.issue.theories.filter(function(y){ return y.id===btn.dataset.id; })[0];
+    confirmDialog("刪除學說「"+((t&&t.name)||"未命名學說")+"」？",
+      "這個學說的主旨、判決與內容會一起刪除。","刪除學說",function(){
+        x.issue.theories = x.issue.theories.filter(function(y){ return y.id!==btn.dataset.id; });
+        markDirty(); renderEditor(); toast("已刪除學說");
+      });
+  }
+  if(act==="theory-up" && moveIn(x.issue.theories,btn.dataset.id,-1)){ markDirty(); renderEditor(); }
+  if(act==="theory-down" && moveIn(x.issue.theories,btn.dataset.id,1)){ markDirty(); renderEditor(); }
+  if(act==="delete-issue"){
+    confirmDialog("刪除爭點「"+(x.issue.title||"未命名爭點")+"」？",
+      "底下 "+x.issue.theories.length+" 個學說會一起刪除。","刪除爭點",function(){
+        x.section.issues = x.section.issues.filter(function(i){ return i.id!==x.issue.id; });
+        markDirty(); closeEditor(); toast("已刪除爭點");
+      });
+  }
+});
+
+/* ================= 關鍵字與相似度 ================= */
+var STOPWORDS = {};
+"的了是之與及或而為以於在有無不也都就把被讓從到對等其該此本所者人我你他她們這那個之際時後前上下中內外年月日號條項款規定情形者".split("").forEach(function(c){ STOPWORDS[c]=1; });
+["因為","所以","但是","然而","因此","如果","可以","應該","不得","應當","以及","或者","對於","關於","依其","之規定","之情形"].forEach(function(w){ STOPWORDS[w]=1; });
+
+function extractKeywords(text,limit){
+  limit = limit || 14;
+  var counts = {}, firstAt = {}, order = 0;
+  function add(word){
+    if(!word || word.length<2) return;
+    if(STOPWORDS[word]) return;
+    if(/^[\d\s]+$/.test(word)) return;
+    if(!counts[word]){ counts[word]=0; firstAt[word]=order++; }
+    counts[word]++;
+  }
+  var segmented = false;
+  try{
+    if(window.Intl && Intl.Segmenter){
+      var seg = new Intl.Segmenter("zh-Hant",{granularity:"word"});
+      var it = seg.segment(text);
+      for(var part of it){
+        if(part.isWordLike) add(part.segment.trim());
+      }
+      segmented = true;
+    }
+  }catch(e){ segmented = false; }
+  if(!segmented){
+    var clean = text.replace(/[\s，。、；：？！「」『』（）()【】\[\]《》〈〉·…—\-]/g,"");
+    for(var i=0;i<clean.length-1;i++) add(clean.slice(i,i+2));
+  }
+  var words = Object.keys(counts);
+  words.sort(function(a,b){
+    var sa = counts[a]*(1+a.length*0.4), sb = counts[b]*(1+b.length*0.4);
+    return sb-sa || firstAt[a]-firstAt[b];
+  });
+  var picked = words.slice(0,limit);
+  picked.sort(function(a,b){ return firstAt[a]-firstAt[b]; });
+  return picked;
+}
+function normalizeText(s){
+  return String(s||"").toLowerCase().replace(/[\s，。、；：？！「」『』（）()【】\[\]《》〈〉·…—\-_.,;:?!'"\/\\|]/g,"");
+}
+function bigramSet(s){
+  var t = normalizeText(s), set = {};
+  if(t.length===1) set[t]=1;
+  for(var i=0;i<t.length-1;i++) set[t.slice(i,i+2)]=1;
+  return set;
+}
+function diceSimilarity(a,b){
+  var A = bigramSet(a), B = bigramSet(b);
+  var ka = Object.keys(A), kb = Object.keys(B);
+  if(!ka.length || !kb.length) return 0;
+  var hit = 0;
+  ka.forEach(function(k){ if(B[k]) hit++; });
+  return (2*hit)/(ka.length+kb.length);
+}
+function issueText(issue){
+  var parts = [issue.title];
+  issue.theories.forEach(function(t){ parts.push(t.name,t.thesis,t.judgment,t.content); });
+  return parts.join("\n");
+}
+function similarIssues(issueId,limit){
+  var me = findIssue(issueId);
+  if(!me) return [];
+  var myText = issueText(me.issue);
+  var scored = allIssues().filter(function(x){ return x.issue.id!==issueId; }).map(function(x){
+    return {x:x,score:diceSimilarity(myText,issueText(x.issue))};
+  });
+  scored.sort(function(a,b){ return b.score-a.score; });
+  var top = scored.filter(function(s){ return s.score>0.02; }).slice(0,limit||3);
+  if(!top.length){
+    top = scored.filter(function(s){ return s.x.section.id===me.section.id; }).slice(0,limit||3);
+  }
+  return top;
+}
+
+/* ================= 測驗 ================= */
+var quiz = readJSON(QUIZ_KEY);
+if(quiz && (!quiz.issueId || !Array.isArray(quiz.theories) || quiz.phase==="done")) quiz = null;
+var quizScope = "all";
+var quizMarkedOnly = false;
+
+function eligibleIssues(scope,markedOnly){
+  return allIssues().filter(function(x){
+    if(scope && scope!=="all" && x.subject.id!==scope) return false;
+    if(markedOnly && !x.issue.theories.some(function(t){ return t.flagged; })) return false;
+    return x.issue.theories.some(function(t){
+      return (t.thesis||t.judgment||t.content||t.name||"").trim();
+    });
+  });
+}
+function persistQuiz(){
+  if(quiz && quiz.phase!=="done") writeJSON(QUIZ_KEY,quiz);
+  else{ try{ localStorage.removeItem(QUIZ_KEY); }catch(e){} }
+}
+function startQuiz(issueId){
+  var pool = eligibleIssues(quizScope,quizMarkedOnly);
+  var picked = null;
+  if(issueId){
+    picked = allIssues().filter(function(x){ return x.issue.id===issueId; })[0];
+    if(picked && !picked.issue.theories.some(function(t){ return (t.thesis||t.judgment||t.content||t.name||"").trim(); })){
+      toast("這個爭點還沒有學說內容，先編輯填寫再測驗");
+      openEditor(issueId);
+      return;
+    }
+  }else{
+    if(!pool.length){
+      switchView("quiz");
+      toast("還沒有可以測驗的爭點，先新增爭點並填學說內容");
+      return;
+    }
+    var lastId = quiz ? quiz.issueId : null;
+    var choices = pool.length>1 ? pool.filter(function(x){ return x.issue.id!==lastId; }) : pool;
+    picked = choices[Math.floor(Math.random()*choices.length)];
+  }
+  if(!picked) return;
+  var theories = picked.issue.theories.filter(function(t){
+    return (t.thesis||t.judgment||t.content||t.name||"").trim();
+  }).map(function(t){
+    return {id:t.id,name:t.name,thesis:t.thesis,judgment:t.judgment,content:t.content};
+  });
+  quiz = {
+    issueId:picked.issue.id,title:picked.issue.title||"未命名爭點",
+    subject:picked.subject.name,section:picked.section.name,
+    theories:theories,step:0,phase:"write",
+    answers:theories.map(function(){ return {thesis:"",judgment:"",content:""}; }),
+    results:theories.map(function(){ return null; })
+  };
+  persistQuiz();
+  switchView("quiz");
+}
+document.getElementById("randomQuizBtn").addEventListener("click",function(){ startQuiz(); });
+
+function checkTheory(t,ans){
+  var standard = [t.thesis,t.judgment,t.content].join("\n");
+  var answer = [ans.thesis,ans.judgment,ans.content].join("\n");
+  var keywords = extractKeywords(standard,14);
+  var normAns = normalizeText(answer);
+  var hit = [], miss = [];
+  keywords.forEach(function(k){
+    if(normAns.indexOf(normalizeText(k))>=0) hit.push(k); else miss.push(k);
+  });
+  var hitRate = keywords.length ? hit.length/keywords.length : 0;
+  var dice = diceSimilarity(answer,standard);
+  var score = answer.trim() ? Math.round(100*(0.65*hitRate+0.35*dice)) : 0;
+  var missingFields = [];
+  if(t.thesis.trim() && !ans.thesis.trim()) missingFields.push("主旨");
+  if(t.judgment.trim() && !ans.judgment.trim()) missingFields.push("判決");
+  if(t.content.trim() && !ans.content.trim()) missingFields.push("內容");
+  return {
+    score:score,hit:hit,miss:miss,hitRate:hitRate,dice:dice,
+    missingFields:missingFields,
+    tooShort: normalizeText(standard).length>40 && normalizeText(answer).length < normalizeText(standard).length*0.3,
+    rating:""
+  };
+}
+function highlightStandard(text,hitKeywords){
+  var out = esc(text);
+  var kws = hitKeywords.slice().sort(function(a,b){ return b.length-a.length; });
+  kws.forEach(function(k){
+    var ek = esc(k);
+    if(ek && out.indexOf(ek)>=0) out = out.split(ek).join("<mark>"+ek+"</mark>");
+  });
+  return out;
+}
+function similarHtml(issueId){
+  var sims = similarIssues(issueId,3);
+  if(!sims.length) return "";
+  var html = '<h4 style="margin:20px 0 4px" class="serif">類似爭點推薦</h4>'+
+    '<p style="color:var(--muted);margin:0;font-size:.92rem">內容關鍵字相近的爭點，趁熱一起複習。</p><div class="similar-list">';
+  sims.forEach(function(s){
+    html += '<button class="similar-item" type="button" data-qact="quiz-similar" data-id="'+s.x.issue.id+'">'+
+      '<span class="t">'+esc(s.x.issue.title||"未命名爭點")+"</span>"+
+      '<span class="m">'+esc(s.x.subject.name)+" ＞ "+esc(s.x.section.name)+
+      (s.score>0.02 ? "・相似 "+Math.round(s.score*100)+"%" : "")+"</span></button>";
+  });
+  return html+"</div>";
+}
+function renderQuiz(){
+  var root = document.getElementById("quizRoot");
+  if(!quiz){
+    var pool = eligibleIssues(quizScope,quizMarkedOnly);
+    var total = eligibleIssues("all").length;
+    var options = '<option value="all">全部科目</option>'+state.subjects.map(function(s){
+      return '<option value="'+s.id+'"'+(quizScope===s.id?" selected":"")+">"+esc(s.name)+"</option>";
+    }).join("");
+    var html = '<div class="quiz-card"><h2>默寫測驗</h2>'+
+      '<p style="color:var(--muted);margin:0">隨機抽一個爭點，逐個學說默寫主旨、判決與內容，寫完看關鍵字命中與漏寫提醒，再對照標準內容自評。</p>';
+    if(!total){
+      html += '<div class="empty"><div class="big">還沒有可以測驗的爭點</div>'+
+        "<p>先到爭點庫新增爭點，把學說的主旨、判決、內容填好，這裡就能抽題默寫。</p>"+
+        '<button class="btn primary" type="button" data-qact="go-library">去新增爭點</button></div>';
+    }else{
+      html += '<div class="quiz-setup"><div class="grow">'+
+        '<label class="fl" for="quizScope" style="margin-top:0">抽題範圍</label>'+
+        '<select id="quizScope">'+options+"</select></div>"+
+        '<button class="btn primary" type="button" data-qact="start-random" style="min-height:52px;padding:12px 26px">隨機抽一題（'+pool.length+" 個爭點）</button></div>"+
+        '<label class="checkline"><input type="checkbox" id="quizMarkedOnly"'+(quizMarkedOnly?" checked":"")+' /> ★ 只抽標記不熟／錯題的爭點</label>';
+      if(pool.length){
+        html += '<h4 class="serif" style="margin:22px 0 4px">或直接選一個爭點測</h4><div class="similar-list">';
+        pool.forEach(function(x){
+          html += '<button class="similar-item" type="button" data-qact="quiz-similar" data-id="'+x.issue.id+'">'+
+            '<span class="t">'+esc(x.issue.title||"未命名爭點")+"</span>"+
+            '<span class="m">'+esc(x.subject.name)+" ＞ "+esc(x.section.name)+"・"+x.issue.theories.length+" 學說</span></button>";
+        });
+        html += "</div>";
+      }else{
+        html += '<p style="color:var(--muted);margin-top:16px">這個科目還沒有填好內容的爭點。</p>';
+      }
+    }
+    root.innerHTML = html+"</div>";
+    var sel = document.getElementById("quizScope");
+    if(sel) sel.addEventListener("change",function(){ quizScope = sel.value; renderQuiz(); });
+    var mk = document.getElementById("quizMarkedOnly");
+    if(mk) mk.addEventListener("change",function(){ quizMarkedOnly = mk.checked; renderQuiz(); });
+    return;
+  }
+  var t = quiz.theories[quiz.step];
+  var ans = quiz.answers[quiz.step];
+  var pct = Math.round((quiz.step+(quiz.phase==="write"?0:1))/quiz.theories.length*100);
+  var head = '<div class="quiz-card">'+
+    '<p style="color:var(--muted);margin:0;font-size:.92rem">'+esc(quiz.subject)+" ＞ "+esc(quiz.section)+"</p>"+
+    "<h2>"+esc(quiz.title)+"</h2>"+
+    '<div class="progress" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
+    '<p style="color:var(--muted);margin:2px 0 0;font-size:.9rem">第 '+(quiz.step+1)+" / "+quiz.theories.length+" 個學說</p>"+
+    '<div style="margin-top:10px">'+markBtnHtml(t.id)+"</div>";
+  if(quiz.phase==="write"){
+    root.innerHTML = head+
+      '<h3 class="serif" style="margin:16px 0 2px">學說：'+esc(t.name||"未命名學說")+"</h3>"+
+      '<p style="color:var(--muted);margin:0">憑記憶默寫，寫完按「檢查這一學說」。打字會自動保留，重新整理也不會消失。</p>'+
+      '<label class="fl">主旨默寫</label>'+
+      '<textarea data-qfield="thesis" rows="2" placeholder="這個學說一句話主張什麼？">'+esc(ans.thesis)+"</textarea>"+
+      '<label class="fl">判決默寫</label>'+
+      '<textarea data-qfield="judgment" rows="2" placeholder="字號、要旨、實務見解">'+esc(ans.judgment)+"</textarea>"+
+      '<label class="fl">內容默寫</label>'+
+      '<textarea data-qfield="content" rows="6" placeholder="理由、批評、適用範圍，盡量完整寫出來">'+esc(ans.content)+"</textarea>"+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">'+
+      '<button class="btn primary" type="button" data-qact="check" style="min-height:52px;padding:12px 28px">檢查這一學說</button>'+
+      '<button class="btn ghost" type="button" data-qact="abandon">放棄這次測驗</button></div></div>';
+    return;
+  }
+  if(quiz.phase==="result"){
+    var r = quiz.results[quiz.step];
+    var alerts = "";
+    if(r.missingFields.length){
+      alerts += '<div class="alert warn">漏寫提醒：你沒有寫「'+r.missingFields.join("、")+"」，標準內容裡有這部分，考試記得補上。</div>";
+    }
+    if(r.miss.length){
+      alerts += '<div class="alert warn">漏寫關鍵字 '+r.miss.length+" 個（紅色標籤），對照下面標準內容把這些概念補進去。</div>";
+    }
+    if(r.tooShort && !r.missingFields.length){
+      alerts += '<div class="alert warn">寫得比標準內容短很多，可能漏了理由或批評，檢查一下完整度。</div>';
+    }
+    if(!r.miss.length && !r.missingFields.length){
+      alerts += '<div class="alert good">關鍵字全部命中，這個學說記得很完整。</div>';
+    }
+    function stdRow(k,v){
+      if(!v) return "";
+      return '<div class="field-row"><span class="k">'+k+'</span><span class="v">'+highlightStandard(v,r.hit)+"</span></div>";
+    }
+    function myRow(k,v){
+      return '<div class="field-row"><span class="k">'+k+'</span><span class="v">'+(v.trim()?esc(v):'<span style="color:var(--bad)">（未寫）</span>')+"</span></div>";
+    }
+    var ratings = ["不熟","普通","熟練"].map(function(label){
+      return '<button type="button" data-qact="rate" data-rating="'+label+'" aria-pressed="'+(r.rating===label)+'">'+label+"</button>";
+    }).join("");
+    var isLast = quiz.step===quiz.theories.length-1;
+    root.innerHTML = head+
+      '<h3 class="serif" style="margin:16px 0 2px">學說：'+esc(t.name||"未命名學說")+"・檢查結果</h3>"+
+      '<div class="score-hero"><span class="score-num">'+r.score+'<span style="font-size:1.2rem"> 分</span></span>'+
+      '<span style="color:var(--muted)">相似度 '+r.score+"%<br>關鍵字命中 "+r.hit.length+" / "+(r.hit.length+r.miss.length)+
+      "・文字相似 "+Math.round(r.dice*100)+"%</span></div>"+
+      alerts+
+      '<h4 style="margin:14px 0 2px">命中的關鍵字</h4><div class="kw-chips">'+
+      (r.hit.length?r.hit.map(function(k){ return '<span class="kw hit">'+esc(k)+"</span>"; }).join(""):'<span style="color:var(--muted)">沒有命中</span>')+"</div>"+
+      '<h4 style="margin:6px 0 2px">漏寫的關鍵字</h4><div class="kw-chips">'+
+      (r.miss.length?r.miss.map(function(k){ return '<span class="kw miss">'+esc(k)+"</span>"; }).join(""):'<span style="color:var(--muted)">沒有漏寫</span>')+"</div>"+
+      '<div class="standard"><h4>標準內容對照（綠色是已命中）</h4>'+
+      stdRow("主旨",t.thesis)+stdRow("判決",t.judgment)+stdRow("內容",t.content)+"</div>"+
+      '<div class="standard"><h4>你寫的</h4>'+myRow("主旨",ans.thesis)+myRow("判決",ans.judgment)+myRow("內容",ans.content)+"</div>"+
+      '<label class="fl">自評熟練度</label><div class="rating">'+ratings+"</div>"+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+
+      '<button class="btn primary" type="button" data-qact="next" style="min-height:52px;padding:12px 28px">'+
+      (isLast?"看測驗結果":"下一個學說")+"</button>"+
+      '<button class="btn" type="button" data-qact="rewrite">重寫這一學說</button>'+
+      '<button class="btn ghost" type="button" data-qact="abandon">放棄這次測驗</button></div></div>';
+    return;
+  }
+  /* done */
+  var scores = quiz.results.map(function(r){ return r?r.score:0; });
+  var avg = Math.round(scores.reduce(function(a,b){ return a+b; },0)/Math.max(1,scores.length));
+  var rows = quiz.theories.map(function(th,i){
+    var r = quiz.results[i]||{score:0,rating:"",miss:[]};
+    return '<div class="result-row"><span class="t">'+esc(th.name||"未命名學說")+
+      (r.rating?' <span class="tag">'+esc(r.rating)+"</span>":"")+
+      (r.miss.length?' <span style="color:var(--muted);font-size:.88rem">漏寫 '+r.miss.length+" 個關鍵字</span>":"")+
+      '</span>'+markBtnHtml(th.id)+'<span class="s">'+r.score+" 分</span></div>";
+  }).join("");
+  root.innerHTML = '<div class="quiz-card">'+
+    '<p style="color:var(--muted);margin:0;font-size:.92rem">'+esc(quiz.subject)+" ＞ "+esc(quiz.section)+"</p>"+
+    "<h2>"+esc(quiz.title)+"・測驗完成</h2>"+
+    '<div class="score-hero"><span class="score-num">'+avg+'<span style="font-size:1.2rem"> 分</span></span>'+
+    '<span style="color:var(--muted)">平均相似度 '+avg+"%<br>紀錄已儲存，可到「紀錄」看歷次成績。</span></div>"+
+    rows+
+    similarHtml(quiz.issueId)+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">'+
+    '<button class="btn primary" type="button" data-qact="start-random" style="min-height:52px;padding:12px 26px">再隨機測一題</button>'+
+    '<button class="btn" type="button" data-qact="retry">重測這個爭點</button>'+
+    '<button class="btn ghost" type="button" data-qact="go-library">回爭點庫</button></div></div>';
+}
+document.getElementById("quizRoot").addEventListener("input",function(e){
+  var f = e.target.dataset.qfield;
+  if(quiz && f){
+    quiz.answers[quiz.step][f] = e.target.value;
+    persistQuiz();
+  }
+});
+document.getElementById("quizRoot").addEventListener("click",function(e){
+  var btn = e.target.closest("[data-qact]");
+  if(!btn) return;
+  var act = btn.dataset.qact;
+  if(act==="go-library"){ quiz = null; persistQuiz(); switchView("library"); }
+  if(act==="start-random") startQuiz();
+  if(act==="quiz-similar") startQuiz(btn.dataset.id);
+  if(act==="retry" && quiz) startQuiz(quiz.issueId);
+  if(act==="abandon"){
+    confirmDialog("放棄這次測驗？","目前默寫的內容會清除，不會留下紀錄。","放棄測驗",function(){
+      quiz = null; persistQuiz(); renderQuiz(); toast("已放棄這次測驗");
+    });
+  }
+  if(act==="check" && quiz){
+    quiz.results[quiz.step] = checkTheory(quiz.theories[quiz.step],quiz.answers[quiz.step]);
+    quiz.phase = "result";
+    persistQuiz(); renderQuiz();
+    window.scrollTo({top:0});
+  }
+  if(act==="rewrite" && quiz){
+    quiz.phase = "write"; persistQuiz(); renderQuiz();
+  }
+  if(act==="toggle-mark" && quiz){
+    toggleTheoryMark(btn.dataset.id);
+    renderQuiz();
+  }
+  if(act==="rate" && quiz){
+    quiz.results[quiz.step].rating = btn.dataset.rating;
+    if(btn.dataset.rating==="不熟") setTheoryMark(quiz.theories[quiz.step].id,true);
+    persistQuiz(); renderQuiz();
+  }
+  if(act==="next" && quiz){
+    if(quiz.step < quiz.theories.length-1){
+      quiz.step++; quiz.phase = "write";
+      persistQuiz(); renderQuiz(); window.scrollTo({top:0});
+    }else{
+      quiz.phase = "done";
+      var scores = quiz.results.map(function(r){ return r?r.score:0; });
+      var avg = Math.round(scores.reduce(function(a,b){ return a+b; },0)/Math.max(1,scores.length));
+      state.records.push({
+        id:uid(),at:Date.now(),issueId:quiz.issueId,issueTitle:quiz.title,
+        subject:quiz.subject,section:quiz.section,score:avg,
+        ratings:quiz.results.map(function(r){ return r?r.rating:""; })
+      });
+      persistQuiz();
+      saveAll(false);
+      renderStats();
+      renderQuiz(); window.scrollTo({top:0});
+      toast("測驗完成，紀錄已儲存");
+    }
+  }
+});
+
+
+/* ================= 單字卡複習 ================= */
+var cardSubjectId = "all";
+var cardMarkedOnly = false;
+var cardOrder = null;
+var cardIndex = 0;
+var cardFlipped = false;
+var cardSwipeMoved = false;
+
+function allCards(){
+  var out = [];
+  state.subjects.forEach(function(subj){
+    if(cardSubjectId!=="all" && cardSubjectId!==subj.id) return;
+    subj.sections.forEach(function(sec){
+      sec.issues.forEach(function(issue){
+        issue.theories.forEach(function(t){
+          if(cardMarkedOnly && !t.flagged) return;
+          if(!(t.name||t.thesis||t.judgment||t.content)) return;
+          out.push({key:t.id,subject:subj.name,section:sec.name,issue:issue.title||"未命名爭點",theory:t});
+        });
+      });
+    });
+  });
+  if(cardOrder){
+    var pos = {};
+    cardOrder.forEach(function(k,i){ pos[k]=i; });
+    out.sort(function(a,b){
+      var pa = (a.key in pos)?pos[a.key]:999999;
+      var pb = (b.key in pos)?pos[b.key]:999999;
+      return pa-pb;
+    });
+  }
+  return out;
+}
+function renderCards(){
+  var root = document.getElementById("cardsRoot");
+  if(!root) return;
+  var deck = allCards();
+  if(cardIndex >= deck.length) cardIndex = Math.max(0,deck.length-1);
+  if(cardIndex < 0) cardIndex = 0;
+
+  var options = '<option value="all"'+(cardSubjectId==="all"?" selected":"")+'>全部科目</option>';
+  state.subjects.forEach(function(subj){
+    options += '<option value="'+esc(subj.id)+'"'+(cardSubjectId===subj.id?" selected":"")+">"+esc(subj.name)+"</option>";
+  });
+
+  var html = '<div class="cards-toolbar"><div class="grow"><label for="cardSubjectSelect">科目篩選</label>'+
+    '<select id="cardSubjectSelect" aria-label="單字卡科目篩選">'+options+'</select></div>'+
+    '<button class="btn" type="button" id="cardShuffleBtn" '+(deck.length<2?"disabled":"")+'>🔀 隨機洗牌</button>'+
+    '<label class="checkline"><input type="checkbox" id="cardMarkedOnly"'+(cardMarkedOnly?" checked":"")+' /> ★ 只看標記</label></div>';
+
+  if(!deck.length){
+    html += '<div class="empty"><div class="big">'+(cardMarkedOnly?"還沒有標記的單字卡":"還沒有單字卡")+'</div>'+
+      '<p>'+(cardMarkedOnly?"在單字卡或測驗按「★ 標記不熟」，標記的學說就會集中在這裡複習。":"先到爭點庫新增爭點並填學說名稱、主旨與內容，這裡就會自動變成一張張單字卡。")+'</p>'+
+      '<button class="btn primary" type="button" id="cardGoLibrary">去新增爭點</button></div>';
+    root.innerHTML = html;
+    bindCardToolbar();
+    return;
+  }
+
+  var card = deck[cardIndex];
+  var t = card.theory;
+  var pct = Math.round((cardIndex+1)/deck.length*100);
+  function meta(){
+    return '<div class="flash-meta"><span class="flash-subject">'+esc(card.subject)+'</span>'+
+      '<span class="flash-section">'+esc(card.section)+'</span></div>'+
+      '<p class="flash-issue">爭點：'+esc(card.issue)+'</p>';
+  }
+  html += '<div class="flash-stage"><div class="flashcard'+(cardFlipped?" flipped":"")+'" id="flashcard" role="button" tabindex="0" aria-label="單字卡，點一下翻面，左右滑換卡">'+
+    '<div class="flash-inner">'+
+      '<div class="flash-face flash-front">'+meta()+
+        '<h2 class="flash-theory">'+esc(t.name||"未命名學說")+'</h2>'+
+        '<div class="flash-label">主旨</div><div class="flash-text">'+esc(t.thesis||"（尚未填主旨）")+'</div>'+
+        '<div class="flash-hint">點卡翻面看內容・左右滑換卡</div></div>'+
+      '<div class="flash-face flash-back">'+meta()+
+        '<h2 class="flash-theory" style="font-size:1.45rem">'+esc(t.name||"未命名學說")+'</h2>'+
+        '<div class="flash-label">內容</div><div class="flash-text">'+esc(t.content||"（尚未填內容）")+'</div>'+
+        '<div class="flash-label">判決</div><div class="flash-text">'+esc(t.judgment||"（尚未填判決）")+'</div>'+
+        '<div class="flash-hint">點卡翻回正面・左右滑換卡</div></div>'+
+    '</div></div></div>'+
+    '<div class="flash-controls">'+
+      '<button class="btn" type="button" id="cardPrevBtn">← 上一張</button>'+
+      '<div class="flash-progress">第 '+(cardIndex+1)+' / '+deck.length+' 張<div class="bar"><i style="width:'+pct+'%"></i></div></div>'+
+      '<button class="btn primary" type="button" id="cardNextBtn">下一張 →</button>'+
+    '</div><div class="flash-mark">'+markBtnHtml(t.id)+"</div>";
+
+  root.innerHTML = html;
+  bindCardToolbar();
+
+  var el = document.getElementById("flashcard");
+  el.addEventListener("click",function(){
+    if(cardSwipeMoved){ cardSwipeMoved=false; return; }
+    cardFlipped = !cardFlipped;
+    el.classList.toggle("flipped",cardFlipped);
+  });
+  el.addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.key===" "){ e.preventDefault(); cardFlipped=!cardFlipped; el.classList.toggle("flipped",cardFlipped); }
+    if(e.key==="ArrowLeft") moveCard(-1);
+    if(e.key==="ArrowRight") moveCard(1);
+  });
+  var startX=null,startY=null;
+  el.addEventListener("touchstart",function(e){
+    var touch=e.changedTouches[0]; startX=touch.clientX; startY=touch.clientY;
+  },{passive:true});
+  el.addEventListener("touchend",function(e){
+    if(startX===null) return;
+    var touch=e.changedTouches[0];
+    var dx=touch.clientX-startX, dy=touch.clientY-startY;
+    startX=null; startY=null;
+    if(Math.abs(dx)>=45 && Math.abs(dx)>Math.abs(dy)*1.4){
+      cardSwipeMoved=true;
+      moveCard(dx<0?1:-1);
+      setTimeout(function(){ cardSwipeMoved=false; },350);
+    }
+  },{passive:true});
+  document.getElementById("cardPrevBtn").addEventListener("click",function(){ moveCard(-1); });
+  document.getElementById("cardNextBtn").addEventListener("click",function(){ moveCard(1); });
+  var mb = root.querySelector("[data-mark-theory]");
+  if(mb) mb.addEventListener("click",function(){
+    toggleTheoryMark(mb.dataset.markTheory);
+    if(cardMarkedOnly){ cardOrder=null; }
+    renderCards();
+  });
+}
+function bindCardToolbar(){
+  var sel = document.getElementById("cardSubjectSelect");
+  if(sel) sel.addEventListener("change",function(){
+    cardSubjectId = sel.value; cardOrder=null; cardIndex=0; cardFlipped=false; renderCards();
+  });
+  var sh = document.getElementById("cardShuffleBtn");
+  if(sh) sh.addEventListener("click",function(){
+    var deck = allCards();
+    var keys = deck.map(function(c){ return c.key; });
+    for(var i=keys.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var tmp=keys[i]; keys[i]=keys[j]; keys[j]=tmp;
+    }
+    cardOrder=keys; cardIndex=0; cardFlipped=false; renderCards(); toast("已隨機洗牌");
+  });
+  var cm = document.getElementById("cardMarkedOnly");
+  if(cm) cm.addEventListener("change",function(){
+    cardMarkedOnly = cm.checked; cardOrder=null; cardIndex=0; cardFlipped=false; renderCards();
+  });
+  var go = document.getElementById("cardGoLibrary");
+  if(go) go.addEventListener("click",function(){ switchView("library"); });
+}
+function moveCard(dir){
+  var deck = allCards();
+  if(!deck.length) return;
+  cardIndex = (cardIndex + dir + deck.length) % deck.length;
+  cardFlipped = false;
+  renderCards();
+}
+document.addEventListener("keydown",function(e){
+  if(view!=="cards") return;
+  if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if(e.key==="ArrowLeft") moveCard(-1);
+  if(e.key==="ArrowRight") moveCard(1);
+});
+
+/* ================= 紀錄 ================= */
+function renderRecords(){
+  var root = document.getElementById("recordsRoot");
+  var recs = state.records.slice().sort(function(a,b){ return b.at-a.at; });
+  if(!recs.length){
+    root.innerHTML = '<div class="empty"><div class="big">還沒有測驗紀錄</div>'+
+      "<p>完成一次默寫測驗後，成績和自評會記在這裡，幫你看出哪個爭點最不熟。</p>"+
+      '<button class="btn primary" type="button" data-ract="go-quiz">去測一題</button></div>';
+    return;
+  }
+  var avg = Math.round(recs.reduce(function(a,r){ return a+r.score; },0)/recs.length);
+  var best = Math.max.apply(null,recs.map(function(r){ return r.score; }));
+  var byIssue = {};
+  recs.forEach(function(r){
+    if(!byIssue[r.issueId]) byIssue[r.issueId] = {title:r.issueTitle,subject:r.subject,section:r.section,sum:0,n:0};
+    byIssue[r.issueId].sum += r.score; byIssue[r.issueId].n++;
+  });
+  var weakest = Object.keys(byIssue).map(function(id){
+    var x = byIssue[id];
+    return {id:id,title:x.title,subject:x.subject,section:x.section,avg:Math.round(x.sum/x.n),n:x.n};
+  }).sort(function(a,b){ return a.avg-b.avg; }).slice(0,3);
+  var html = '<div class="rec-stats">'+
+    '<div class="rec-stat"><div class="v">'+recs.length+'</div><div class="k">測驗次數</div></div>'+
+    '<div class="rec-stat"><div class="v">'+avg+'</div><div class="k">平均分數</div></div>'+
+    '<div class="rec-stat"><div class="v">'+best+'</div><div class="k">最高分數</div></div></div>';
+  html += '<div class="quiz-card" style="margin-bottom:14px"><h3 class="serif" style="margin:0 0 4px">最需要加強</h3>'+
+    '<p style="color:var(--muted);margin:0;font-size:.92rem">平均分數最低的爭點，點一下直接重測。</p><div class="similar-list">';
+  weakest.forEach(function(w){
+    html += '<button class="similar-item" type="button" data-ract="quiz-issue" data-id="'+w.id+'">'+
+      '<span class="t">'+esc(w.title||"未命名爭點")+"</span>"+
+      '<span class="m">'+esc(w.subject)+" ＞ "+esc(w.section)+"・測 "+w.n+" 次・平均 "+w.avg+" 分</span></button>";
+  });
+  html += "</div></div>";
+  html += '<div style="display:flex;align-items:center;gap:10px"><h3 class="serif" style="margin:6px 0;flex:1">歷次紀錄</h3>'+
+    '<button class="btn danger-ghost small" type="button" data-ract="clear-records">清除全部紀錄</button></div>';
+  recs.forEach(function(r){
+    var d = new Date(r.at);
+    var dateStr = d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+nowTime(r.at);
+    var ratingStr = r.ratings.filter(Boolean).join("、");
+    html += '<div class="record"><span class="t">'+esc(r.issueTitle||"未命名爭點")+
+      '<br><span class="m">'+esc(r.subject)+" ＞ "+esc(r.section)+"・"+dateStr+(ratingStr?"・自評 "+esc(ratingStr):"")+"</span></span>"+
+      '<span class="s">'+r.score+" 分</span>"+
+      '<button class="icon-btn danger" type="button" data-ract="delete-record" data-id="'+r.id+'" aria-label="刪除紀錄">'+ICON.trash+"</button></div>";
+  });
+  root.innerHTML = html;
+}
+document.getElementById("recordsRoot").addEventListener("click",function(e){
+  var btn = e.target.closest("[data-ract]");
+  if(!btn) return;
+  var act = btn.dataset.ract;
+  if(act==="go-quiz") switchView("quiz");
+  if(act==="quiz-issue"){
+    if(findIssue(btn.dataset.id)) startQuiz(btn.dataset.id);
+    else toast("這個爭點已經被刪除了");
+  }
+  if(act==="delete-record"){
+    state.records = state.records.filter(function(r){ return r.id!==btn.dataset.id; });
+    markDirty(); renderRecords(); renderStats();
+  }
+  if(act==="clear-records"){
+    confirmDialog("清除全部測驗紀錄？","爭點和學說內容不會被刪除，只清測驗成績。","清除紀錄",function(){
+      state.records = [];
+      markDirty(); renderRecords(); renderStats(); toast("紀錄已清除，記得按底部儲存");
+    });
+  }
+});
+
+/* ================= 匯出 / 匯入 ================= */
+function exportPayload(){
+  return JSON.stringify({
+    app:"法科爭點整理",version:1,exportedAt:new Date().toISOString(),data:state
+  },null,2);
+}
+function downloadFile(filename,content,type){
+  var blob = new Blob([content],{type:type||"application/json;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },2000);
+}
+function stamp(){
+  var d = new Date();
+  function p(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes());
+}
+function doExport(){
+  downloadFile("法科爭點-"+stamp()+".json",exportPayload());
+  toast("已匯出 JSON，傳到其他裝置後按「匯入 JSON」");
+}
+function doCopyJson(){
+  var text = exportPayload();
+  function fallback(){
+    modalCallback = null;
+    openModal("<h3>複製 JSON</h3><p>全選複製下面內容，傳到另一台裝置後用「貼上匯入」。</p>"+
+      '<textarea id="copyArea" rows="8" readonly>'+esc(text)+"</textarea>"+
+      '<div class="modal-actions"><button class="btn primary" type="button" data-act="modal-close">完成</button></div>');
+    var ta = document.getElementById("copyArea");
+    ta.focus(); ta.select();
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      toast("JSON 已複製，貼到另一台裝置匯入");
+    },fallback);
+  }else fallback();
+}
+var pendingImport = null;
+function parseImport(text){
+  var parsed = JSON.parse(text);
+  var raw = parsed && parsed.data ? parsed.data : parsed;
+  if(!raw || !Array.isArray(raw.subjects)) throw new Error("格式不符");
+  return normalize(raw);
+}
+function importChoice(incoming){
+  pendingImport = incoming;
+  var c = {s:incoming.subjects.length,i:0,t:0};
+  incoming.subjects.forEach(function(s){
+    s.sections.forEach(function(sec){
+      c.i += sec.issues.length;
+      sec.issues.forEach(function(it){ c.t += it.theories.length; });
+    });
+  });
+  modalCallback = null;
+  openModal("<h3>匯入資料</h3><p>檔案裡有 "+c.s+" 個科目、"+c.i+" 個爭點、"+c.t+" 個學說。"+
+    "「合併」會把新爭點加進來、同名爭點更新內容；「取代全部」會用檔案內容蓋掉目前全部資料。</p>"+
+    '<div class="modal-actions">'+
+    '<button class="btn" type="button" data-act="modal-close">取消</button>'+
+    '<button class="btn" type="button" id="importReplace">取代全部</button>'+
+    '<button class="btn primary" type="button" id="importMerge">合併匯入</button></div>');
+  document.getElementById("importReplace").addEventListener("click",function(){
+    state = pendingImport; pendingImport = null;
+    afterImport("已取代全部資料並儲存");
+  });
+  document.getElementById("importMerge").addEventListener("click",function(){
+    mergeState(pendingImport); pendingImport = null;
+    afterImport("已合併匯入並儲存");
+  });
+}
+function mergeState(incoming){
+  incoming.subjects.forEach(function(isubj){
+    var subj = state.subjects.filter(function(s){ return s.name===isubj.name; })[0];
+    if(!subj){ state.subjects.push(isubj); return; }
+    isubj.sections.forEach(function(isec){
+      var sec = subj.sections.filter(function(s){ return s.name===isec.name; })[0];
+      if(!sec){ subj.sections.push(isec); return; }
+      isec.issues.forEach(function(iissue){
+        var existing = sec.issues.filter(function(i){ return i.title===iissue.title; })[0];
+        if(existing) existing.theories = iissue.theories;
+        else sec.issues.push(iissue);
+      });
+    });
+  });
+  var known = {};
+  state.records.forEach(function(r){ known[r.id]=1; });
+  incoming.records.forEach(function(r){ if(!known[r.id]) state.records.push(r); });
+}
+function afterImport(msg){
+  closeModal();
+  filterSubjectId = "all"; searchQuery = "";
+  document.getElementById("searchInput").value = "";
+  saveAll(false);
+  renderLibrary();
+  if(view==="quiz") renderQuiz();
+  if(view==="cards") renderCards();
+  if(view==="records") renderRecords();
+  toast(msg);
+}
+function doPasteImport(){
+  modalCallback = function(){
+    var text = document.getElementById("pasteArea").value.trim();
+    if(!text){ toast("先貼上 JSON 內容"); return false; }
+    try{
+      importChoice(parseImport(text));
+    }catch(e){
+      toast("這段內容不是有效的法科爭點 JSON");
+      return false;
+    }
+    return false;
+  };
+  openModal("<h3>貼上匯入</h3><p>把另一台裝置複製的 JSON 貼在下面。</p>"+
+    '<textarea id="pasteArea" rows="8" placeholder="貼上 JSON…"></textarea>'+
+    '<div class="modal-actions"><button class="btn" type="button" data-act="modal-close">取消</button>'+
+    '<button class="btn primary" type="button" data-act="modal-ok">下一步</button></div>');
+}
+function doDownloadHtml(){
+  var clone = document.documentElement.cloneNode(true);
+  var sheet = clone.querySelector("#sheetRoot"); if(sheet) sheet.innerHTML = "";
+  var modal = clone.querySelector("#modalRoot"); if(modal) modal.innerHTML = "";
+  var toastEl = clone.querySelector("#toast"); if(toastEl){ toastEl.className="toast"; toastEl.textContent=""; }
+  ["quiz","cards","records"].forEach(function(name){
+    var sec = clone.querySelector("#view-"+name);
+    if(sec) sec.hidden = true;
+    var tab = clone.querySelector("#tab-"+name);
+    if(tab) tab.setAttribute("aria-selected","false");
+  });
+  var lib = clone.querySelector("#view-library"); if(lib) lib.hidden = false;
+  var libTab = clone.querySelector("#tab-library"); if(libTab) libTab.setAttribute("aria-selected","true");
+  var seed = document.createElement("script");
+  seed.textContent = "window.__SEED__=" + JSON.stringify(state).replace(/</g,"\\u003c") + ";";
+  clone.querySelector("head").appendChild(seed);
+  downloadFile("法科爭點整理.html","<!doctype html>\n"+clone.outerHTML,"text/html;charset=utf-8");
+  toast("已下載離線版 HTML，傳到手機平板電腦直接打開");
+}
+document.getElementById("exportBtn").addEventListener("click",doExport);
+document.getElementById("exportBtn2").addEventListener("click",doExport);
+document.getElementById("copyJsonBtn").addEventListener("click",doCopyJson);
+document.getElementById("pasteJsonBtn").addEventListener("click",doPasteImport);
+document.getElementById("downloadHtmlBtn").addEventListener("click",doDownloadHtml);
+function pickImportFile(){ document.getElementById("importFile").click(); }
+document.getElementById("importBtn").addEventListener("click",pickImportFile);
+document.getElementById("importBtn2").addEventListener("click",pickImportFile);
+document.getElementById("importFile").addEventListener("change",function(e){
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{ importChoice(parseImport(String(reader.result||""))); }
+    catch(err){ toast("這個檔案不是有效的法科爭點 JSON"); }
+  };
+  reader.onerror = function(){ toast("檔案讀取失敗，再試一次"); };
+  reader.readAsText(file);
+});
+
+/* ================= 儲存與啟動 ================= */
+document.getElementById("saveBtn").addEventListener("click",function(){
+  saveAll(true);
+  if(!editingIssueId) renderLibrary();
+});
+document.addEventListener("keydown",function(e){
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="s"){
+    e.preventDefault();
+    saveAll(true);
+  }
+});
+window.addEventListener("beforeunload",function(){ persistDraft(true); persistQuiz(); });
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden"){ persistDraft(true); persistQuiz(); }
+});
+
+/* ================= 首頁倒數與每日詩詞 ================= */
+var EXAM_DATES = [
+  {name:"北大考試",date:"2027-02-13"},
+  {name:"司律一試",date:"2027-08-07"},
+  {name:"司律二試",date:"2027-10-24"}
+];
+var POEMS = [
+["山重水複疑無路，柳暗花明又一村。","陸游《遊山西村》"],
+["欲窮千里目，更上一層樓。","王之渙《登鸛雀樓》"],
+["會當凌絕頂，一覽眾山小。","杜甫《望嶽》"],
+["不畏浮雲遮望眼，自緣身在最高層。","王安石《登飛來峰》"],
+["長風破浪會有時，直掛雲帆濟滄海。","李白《行路難》"],
+["天生我材必有用，千金散盡還復來。","李白《將進酒》"],
+["仰天大笑出門去，我輩豈是蓬蒿人。","李白《南陵別兒童入京》"],
+["沉舟側畔千帆過，病樹前頭萬木春。","劉禹錫《酬樂天揚州初逢席上見贈》"],
+["千淘萬漉雖辛苦，吹盡狂沙始到金。","劉禹錫《浪淘沙》"],
+["莫道桑榆晚，為霞尚滿天。","劉禹錫《酬樂天詠老見示》"],
+["紙上得來終覺淺，絕知此事要躬行。","陸游《冬夜讀書示子聿》"],
+["問渠那得清如許，為有源頭活水來。","朱熹《觀書有感》"],
+["少年易老學難成，一寸光陰不可輕。","朱熹《偶成》"],
+["黑髮不知勤學早，白首方悔讀書遲。","顏真卿《勸學》"],
+["讀書破萬卷，下筆如有神。","杜甫《奉贈韋左丞丈二十二韻》"],
+["業精於勤，荒於嬉；行成於思，毀於隨。","韓愈《進學解》"],
+["寶劍鋒從磨礪出，梅花香自苦寒來。","《警世賢文》"],
+["不經一番寒徹骨，怎得梅花撲鼻香。","黃蘗禪師《上堂開示頌》"],
+["千磨萬擊還堅勁，任爾東西南北風。","鄭燮《竹石》"],
+["粉骨碎身渾不怕，要留清白在人間。","于謙《石灰吟》"],
+["落紅不是無情物，化作春泥更護花。","龔自珍《己亥雜詩》"],
+["我勸天公重抖擻，不拘一格降人才。","龔自珍《己亥雜詩》"],
+["橫眉冷對千夫指，俯首甘為孺子牛。","魯迅《自嘲》"],
+["路漫漫其修遠兮，吾將上下而求索。","屈原《離騷》"],
+["老當益壯，寧移白首之心？窮且益堅，不墜青雲之志。","王勃《滕王閣序》"],
+["積土而為山，積水而為海。","荀子《儒效》"],
+["不積跬步，無以至千里；不積小流，無以成江海。","荀子《勸學》"],
+["鍥而不舍，金石可鏤。","荀子《勸學》"],
+["青，取之於藍，而青於藍；冰，水為之，而寒於水。","荀子《勸學》"],
+["學而不思則罔，思而不學則殆。","《論語·為政》"],
+["溫故而知新，可以為師矣。","《論語·為政》"],
+["知之者不如好之者，好之者不如樂之者。","《論語·雍也》"],
+["三人行，必有我師焉。","《論語·述而》"],
+["逝者如斯夫，不舍晝夜。","《論語·子罕》"],
+["歲寒，然後知松柏之後凋也。","《論語·子罕》"],
+["天行健，君子以自強不息。","《周易·乾卦》"],
+["地勢坤，君子以厚德載物。","《周易·坤卦》"],
+["窮則變，變則通，通則久。","《周易·繫辭下》"],
+["天將降大任於是人也，必先苦其心志。","《孟子·告子下》"],
+["生於憂患，死於安樂。","《孟子·告子下》"],
+["富貴不能淫，貧賤不能移，威武不能屈。","《孟子·滕文公下》"],
+["志不強者智不達，言不信者行不果。","《墨子·修身》"],
+["志當存高遠。","諸葛亮《誡外生書》"],
+["非淡泊無以明志，非寧靜無以致遠。","諸葛亮《誡子書》"],
+["鞠躬盡瘁，死而後已。","諸葛亮《後出師表》"],
+["大江東去，浪淘盡，千古風流人物。","蘇軾《念奴嬌·赤壁懷古》"],
+["竹杖芒鞋輕勝馬，誰怕？一蓑煙雨任平生。","蘇軾《定風波》"],
+["回首向來蕭瑟處，歸去，也無風雨也無晴。","蘇軾《定風波》"],
+["不識廬山真面目，只緣身在此山中。","蘇軾《題西林壁》"],
+["人有悲歡離合，月有陰晴圓缺，此事古難全。","蘇軾《水調歌頭》"],
+["但願人長久，千里共嬋娟。","蘇軾《水調歌頭》"],
+["莫聽穿林打葉聲，何妨吟嘯且徐行。","蘇軾《定風波》"],
+["海上生明月，天涯共此時。","張九齡《望月懷遠》"],
+["春風得意馬蹄疾，一日看盡長安花。","孟郊《登科後》"],
+["昔日齷齪不足誇，今朝放蕩思無涯。","孟郊《登科後》"],
+["兩岸猿聲啼不住，輕舟已過萬重山。","李白《早發白帝城》"],
+["朝辭白帝彩雲間，千里江陵一日還。","李白《早發白帝城》"],
+["飛流直下三千尺，疑是銀河落九天。","李白《望廬山瀑布》"],
+["海內存知己，天涯若比鄰。","王勃《送杜少府之任蜀州》"],
+["勸君更盡一杯酒，西出陽關無故人。","王維《送元二使安西》"],
+["大漠孤煙直，長河落日圓。","王維《使至塞上》"],
+["行到水窮處，坐看雲起時。","王維《終南別業》"],
+["明月松間照，清泉石上流。","王維《山居秋暝》"],
+["春眠不覺曉，處處聞啼鳥。","孟浩然《春曉》"],
+["白日依山盡，黃河入海流。","王之渙《登鸛雀樓》"],
+["等閒識得東風面，萬紫千紅總是春。","朱熹《春日》"],
+["昨夜西風凋碧樹，獨上高樓，望盡天涯路。","晏殊《蝶戀花》"],
+["衣帶漸寬終不悔，為伊消得人憔悴。","柳永《蝶戀花》"],
+["眾裡尋他千百度，驀然回首，那人卻在燈火闌珊處。","辛棄疾《青玉案·元夕》"],
+["醉裡挑燈看劍，夢回吹角連營。","辛棄疾《破陣子》"],
+["了卻君王天下事，贏得生前身後名。","辛棄疾《破陣子》"],
+["小荷才露尖尖角，早有蜻蜓立上頭。","楊萬里《小池》"],
+["接天蓮葉無窮碧，映日荷花別樣紅。","楊萬里《曉出淨慈寺送林子方》"]
+];
+function daysUntil(dateStr){
+  var now = new Date();
+  var today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var parts = dateStr.split("-");
+  var target = new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
+  return Math.round((target-today)/86400000);
+}
+function renderHome(){
+  var el = document.getElementById("homeHero");
+  if(!el) return;
+  var now = new Date();
+  var dayNo = Math.floor(new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()/86400000);
+  var poem = POEMS[((dayNo % POEMS.length)+POEMS.length)%POEMS.length];
+  var boxes = EXAM_DATES.map(function(x){
+    var d = daysUntil(x.date);
+    var label = d>0 ? d+" 天" : (d===0 ? "就是今天" : "已過 "+(-d)+" 天");
+    return '<div class="count-box"><div class="d">'+label+'</div><div class="n">'+esc(x.name)+
+      '</div><div class="dt">'+esc(x.date)+"</div></div>";
+  }).join("");
+  el.innerHTML = "<h2>今日詩詞</h2>"+
+    '<p class="poem">「'+esc(poem[0])+"」</p>"+
+    '<p class="poem-src">—— '+esc(poem[1])+"・每日輪換</p>"+
+    '<div class="count-grid">'+boxes+"</div>"+
+    '<p class="count-note">司律一試、二試為預定日期，以考選部公告為準。</p>';
+}
+
+/* ================= 錯題標記 ================= */
+function findTheory(theoryId){
+  var found = null;
+  state.subjects.forEach(function(s){ s.sections.forEach(function(sec){
+    sec.issues.forEach(function(it){ it.theories.forEach(function(t){
+      if(t.id===theoryId) found = t;
+    }); });
+  }); });
+  return found;
+}
+function markBtnHtml(theoryId){
+  var t = findTheory(theoryId);
+  var on = !!(t && t.flagged);
+  return '<button class="btn small mark-btn" type="button" data-mark-theory="'+esc(theoryId)+
+    '" data-qact="toggle-mark" data-id="'+esc(theoryId)+'" aria-pressed="'+on+'">'+
+    (on?"★ 已標記不熟":"☆ 標記不熟／錯題")+"</button>";
+}
+function setTheoryMark(theoryId,on){
+  var t = findTheory(theoryId);
+  if(!t || !!t.flagged===!!on) return;
+  t.flagged = !!on;
+  markDirty();
+  saveAll(false);
+}
+function toggleTheoryMark(theoryId){
+  var t = findTheory(theoryId);
+  if(!t) return;
+  setTheoryMark(theoryId,!t.flagged);
+  toast(t.flagged ? "已標記不熟，會隨雲端同步" : "已取消標記");
+  renderLibrary();
+}
+
+/* ================= 法條查詢 ================= */
+var LAW_CODES = {
+  "民法":"B0000001",
+  "民事訴訟法":"B0010001","民訴":"B0010001","民訴法":"B0010001"
+};
+function openLawQuery(raw){
+  var q = String(raw||"").trim().replace(/\s+/g,"");
+  if(!q){ toast("先輸入法條，例如：民法184"); return; }
+  var m = q.match(/^(.+?)第?(\d+)(?:[-之](\d+))?條?$/);
+  if(m && LAW_CODES[m[1]]){
+    var flno = m[2] + (m[3] ? "-"+m[3] : "");
+    window.open("https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode="+LAW_CODES[m[1]]+"&flno="+encodeURIComponent(flno),"_blank","noopener");
+    return;
+  }
+  window.open("https://law.moj.gov.tw/Law/LawSearchResult.aspx?ty=ONEBAR&kw="+encodeURIComponent(q),"_blank","noopener");
+}
+document.getElementById("lawGoBtn").addEventListener("click",function(){
+  openLawQuery(document.getElementById("lawQuery").value);
+});
+document.getElementById("lawQuery").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){ e.preventDefault(); openLawQuery(e.target.value); }
+});
+
+/* ================= 拍照匯入：Gemini AI 辨識（金鑰只存本機） ================= */
+var GEMINI_KEY_LS="fakedian.geminiKey.v1";
+var GEMINI_MODEL_LS="fakedian.geminiModel.v1";
+var GEMINI_DEFAULT_MODEL="gemini-3.5-flash-lite";
+function geminiKey(){ try{ return (localStorage.getItem(GEMINI_KEY_LS)||"").trim(); }catch(e){ return ""; } }
+function geminiModel(){ try{ return (localStorage.getItem(GEMINI_MODEL_LS)||"").trim()||GEMINI_DEFAULT_MODEL; }catch(e){ return GEMINI_DEFAULT_MODEL; } }
+function renderGeminiHint(){
+  var hint=document.getElementById("geminiKeyHint");
+  if(hint) hint.textContent=geminiKey()?"✅ 金鑰已存這台裝置，可以拍照辨識。":"⚠️ 還沒填金鑰：先到上方連結免費申請，貼進來才能用 AI 辨識手寫字。";
+}
+(function initGeminiSettings(){
+  var k=document.getElementById("geminiKey"), m=document.getElementById("geminiModel");
+  if(k){ k.value=geminiKey(); k.addEventListener("input",function(){ try{ localStorage.setItem(GEMINI_KEY_LS,k.value.trim()); }catch(e){} renderGeminiHint(); }); }
+  if(m){ m.value=geminiModel(); m.addEventListener("input",function(){ try{ localStorage.setItem(GEMINI_MODEL_LS,m.value.trim()||GEMINI_DEFAULT_MODEL); }catch(e){} }); }
+  renderGeminiHint();
+})();
+function renderOcrTargets(){
+  var subjSel = document.getElementById("ocrSubject");
+  var secSel = document.getElementById("ocrSection");
+  if(!subjSel || !secSel) return;
+  var curSubj = subjSel.value, curSec = secSel.value;
+  subjSel.innerHTML = state.subjects.map(function(s){
+    return '<option value="'+esc(s.id)+'">'+esc(s.name)+"</option>";
+  }).join("");
+  if(curSubj && state.subjects.some(function(s){ return s.id===curSubj; })) subjSel.value = curSubj;
+  var subj = state.subjects.filter(function(s){ return s.id===subjSel.value; })[0] || state.subjects[0];
+  secSel.innerHTML = subj ? subj.sections.map(function(sec){
+    return '<option value="'+esc(sec.id)+'">'+esc(sec.name)+"</option>";
+  }).join("") : "";
+  if(curSec && subj && subj.sections.some(function(s){ return s.id===curSec; })) secSel.value = curSec;
+}
+document.getElementById("ocrSubject").addEventListener("change",renderOcrTargets);
+var ocrObjectUrl = null, ocrCurrentFile = null;
+function ocrSetStatus(msg){ document.getElementById("ocrStatus").textContent = msg; }
+function ocrTheoryBox(t){
+  t=t||{};
+  var div=document.createElement("div"); div.className="ocr-theory";
+  div.innerHTML='<label class="fl">學說名稱</label><input type="text" data-f="name" placeholder="例如：肯定說" />'
+    +'<label class="fl">主旨</label><textarea data-f="thesis" rows="2" placeholder="這個學說主張什麼？"></textarea>'
+    +'<label class="fl">判決字號</label><input type="text" data-f="judgment" placeholder="例如：88台上1234（沒有就空白）" />'
+    +'<label class="fl">內容</label><textarea data-f="content" rows="5" placeholder="學說內容"></textarea>'
+    +'<button class="btn" type="button" data-del="1" style="margin-top:8px">刪除這個學說</button>';
+  div.querySelector('[data-f="name"]').value=t.name||"";
+  div.querySelector('[data-f="thesis"]').value=t.thesis||"";
+  div.querySelector('[data-f="judgment"]').value=t.judgment||"";
+  div.querySelector('[data-f="content"]').value=t.content||"";
+  div.querySelector('[data-del]').addEventListener("click",function(){ div.remove(); });
+  return div;
+}
+function ocrSetTheories(list){
+  var box=document.getElementById("ocrTheories"); box.innerHTML="";
+  (list&&list.length?list:[{}]).forEach(function(t){ box.appendChild(ocrTheoryBox(t)); });
+}
+document.getElementById("ocrAddTheoryBtn").addEventListener("click",function(){
+  document.getElementById("ocrTheories").appendChild(ocrTheoryBox({}));
+});
+function fileToBase64(file){
+  // 先用 canvas 轉成 JPEG 並縮小：避免 HEIC 不支援、照片太大被拒、請求過大
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var maxSide=1800;
+        var scale=Math.min(1,maxSide/Math.max(img.naturalWidth||1,img.naturalHeight||1));
+        var w=Math.max(1,Math.round((img.naturalWidth||1)*scale));
+        var h=Math.max(1,Math.round((img.naturalHeight||1)*scale));
+        var cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+        cv.getContext("2d").drawImage(img,0,0,w,h);
+        URL.revokeObjectURL(url);
+        var dataUrl=cv.toDataURL("image/jpeg",0.88);
+        resolve({mime:"image/jpeg",data:dataUrl.split(",")[1]||""});
+      }catch(e){ URL.revokeObjectURL(url); reject(new Error("照片轉檔失敗："+(e&&e.message||e))); }
+    };
+    img.onerror=function(){
+      URL.revokeObjectURL(url);
+      // canvas 讀不了就退回原檔 base64
+      var r=new FileReader();
+      r.onload=function(){ resolve({mime:file.type||"image/jpeg",data:String(r.result).split(",")[1]||""}); };
+      r.onerror=function(){ reject(new Error("照片讀取失敗")); };
+      r.readAsDataURL(file);
+    };
+    img.src=url;
+  });
+}
+function extractJsonLoose(text){
+  var r=extractJsonLooseWithLeftover(text);
+  return r?r.parsed:null;
+}
+function extractJsonLooseWithLeftover(text){
+  if(!text) return null;
+  var t=String(text).trim();
+  var unfenced=t.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
+  try{ return {parsed:JSON.parse(unfenced),leftover:""}; }catch(e){}
+  // JSON 混在文字裡：抽出 JSON，其餘文字保留下來進內容欄，不丟掉
+  var starts=[unfenced.indexOf("{"),unfenced.indexOf("[")].filter(function(x){return x>=0;});
+  if(!starts.length) return null;
+  var a=Math.min.apply(null,starts);
+  var close=unfenced[a]==="{"?"}":"]";
+  var b=unfenced.lastIndexOf(close);
+  if(b<=a) return null;
+  try{
+    var parsed=JSON.parse(unfenced.slice(a,b+1));
+    var leftover=(unfenced.slice(0,a)+"\n"+unfenced.slice(b+1)).trim();
+    return {parsed:parsed,leftover:leftover};
+  }catch(e){ return null; }
+}
+function pickField(obj,keys){
+  if(!obj||typeof obj!=="object") return "";
+  for(var i=0;i<keys.length;i++){ var v=obj[keys[i]]; if(v!=null && String(v).trim()) return String(v); }
+  return "";
+}
+function flattenLeftover(value){
+  // 把對不上欄位的任何值攤成文字，確保辨識內容不遺失
+  if(value==null) return "";
+  if(typeof value==="string") return value.trim();
+  if(typeof value==="number"||typeof value==="boolean") return String(value);
+  if(Array.isArray(value)) return value.map(flattenLeftover).filter(Boolean).join("\n");
+  if(typeof value==="object"){
+    return Object.keys(value).map(function(k){
+      var v=flattenLeftover(value[k]);
+      return v?(k+"："+v):"";
+    }).filter(Boolean).join("\n");
+  }
+  return String(value);
+}
+function leftoverOf(obj,knownKeys){
+  if(!obj||typeof obj!=="object"||Array.isArray(obj)) return "";
+  var known={}; knownKeys.forEach(function(k){ known[k]=1; });
+  return Object.keys(obj).filter(function(k){ return !known[k]; }).map(function(k){
+    var v=flattenLeftover(obj[k]);
+    return v?(k+"："+v):"";
+  }).filter(Boolean).join("\n");
+}
+function appendContent(theory,text){
+  text=String(text||"").trim();
+  if(!text) return;
+  theory.content=theory.content?(theory.content+"\n"+text):text;
+}
+function normalizeGeminiResult(parsed,rawText,leftoverText){
+  var out={title:"",theories:[],uncertain:"",rawText:rawText||""};
+  var rootKeys=["title","name","issue","爭點名稱","爭點","標題","uncertain","uncertainty","看不懂","不確定","不確定的字","rawText","raw_text","raw","原文","原始辨識文字","辨識文字","text","theories","學說","學說列表","items","content","內容","detail","description","result","data"];
+  var theoryKeys=["name","title","學說名稱","學說","名稱","thesis","summary","主旨","主張","judgment","judgement","case","判決字號","判決","字號","content","detail","description","內容","說明","text"];
+  var rootLeftover="";
+  if(Array.isArray(parsed)) parsed={theories:parsed};
+  if(parsed && typeof parsed==="object"){
+    var root=parsed.result||parsed.data||parsed.爭點||parsed;
+    if(root!==parsed) rootLeftover=leftoverOf(parsed,["result","data","爭點"]);
+    out.title=pickField(root,["title","name","issue","爭點名稱","爭點","標題"]);
+    out.uncertain=pickField(root,["uncertain","uncertainty","看不懂","不確定","不確定的字"]);
+    var raw=pickField(root,["rawText","raw_text","raw","原文","原始辨識文字","辨識文字","text"]);
+    if(raw) out.rawText=raw;
+    var list=root.theories||root.學說||root.學說列表||root.items||[];
+    if(list && !Array.isArray(list)) list=[list];
+    (list||[]).forEach(function(t){
+      if(typeof t==="string"){ if(t.trim()) out.theories.push({name:"",thesis:"",judgment:"",content:t}); return; }
+      if(!t||typeof t!=="object"){
+        var flat=flattenLeftover(t);
+        if(flat) out.theories.push({name:"",thesis:"",judgment:"",content:flat});
+        return;
+      }
+      var th={name:pickField(t,["name","title","學說名稱","學說","名稱"]),
+        thesis:pickField(t,["thesis","summary","主旨","主張"]),
+        judgment:pickField(t,["judgment","judgement","case","判決字號","判決","字號"]),
+        content:pickField(t,["content","detail","description","內容","說明","text"])};
+      // 學說裡對不上欄位的全部進這個學說的內容
+      appendContent(th,leftoverOf(t,theoryKeys));
+      if(th.name||th.thesis||th.judgment||th.content) out.theories.push(th);
+    });
+    // 根層級對不上的欄位全部保留，稍後塞進內容
+    rootLeftover=[rootLeftover,leftoverOf(root,rootKeys)].filter(Boolean).join("\n");
+    if(!out.theories.length){
+      var c=pickField(root,["content","內容","detail","description"]);
+      if(c) out.theories.push({name:"拍照匯入",thesis:"",judgment:"",content:c});
+    }
+  }else if(parsed!=null && String(parsed).trim()){
+    out.theories.push({name:"拍照匯入",thesis:"",judgment:"",content:String(parsed)});
+  }
+  // 找不到歸屬的文字（JSON 外文字＋未知欄位）全部進內容，不丟、不空白
+  var orphan=[String(leftoverText||"").trim(),rootLeftover].filter(Boolean).join("\n");
+  if(orphan){
+    if(!out.theories.length) out.theories.push({name:"拍照匯入",thesis:"",judgment:"",content:""});
+    appendContent(out.theories[0],orphan);
+  }
+  if(!out.theories.length && out.rawText && out.rawText.trim()){
+    out.theories.push({name:"拍照匯入",thesis:"",judgment:"",content:out.rawText});
+  }
+  // 有學說但內容全空、原文又有字時，原文進內容保底
+  if(out.theories.length && out.rawText && out.rawText.trim() &&
+     !out.theories.some(function(t){ return t.content&&t.content.trim(); })){
+    appendContent(out.theories[0],out.rawText);
+  }
+  return out;
+}
+function parseGeminiResponse(data){
+  // 回傳 {result} 或丟出帶原始片段的錯誤，絕不回空白
+  var rawSnippet="";
+  try{ rawSnippet=JSON.stringify(data).slice(0,600); }catch(e){}
+  if(data && data.promptFeedback && data.promptFeedback.blockReason){
+    throw new Error("Gemini 擋下這張照片（"+data.promptFeedback.blockReason+"），換一張或裁切筆記部分重拍。原始回傳："+rawSnippet);
+  }
+  var cand=data&&data.candidates&&data.candidates[0];
+  if(!cand) throw new Error("Gemini 沒有回傳候選結果。原始回傳："+rawSnippet);
+  var parts=(cand.content&&cand.content.parts)||[];
+  var text=parts.filter(function(p){ return p && !p.thought; }).map(function(p){ return p.text||""; }).join("").trim();
+  if(!text){
+    var reason=cand.finishReason||"不明";
+    throw new Error("Gemini 回傳空白（finishReason："+reason+"）。照片可能太模糊或內容被擋，請靠近、裁切筆記部分重拍。原始回傳："+rawSnippet);
+  }
+  var ext=extractJsonLooseWithLeftover(text);
+  var result=normalizeGeminiResult(ext?ext.parsed:null,text,ext?ext.leftover:"");
+  var hasContent=result.title||result.theories.some(function(t){ return t.name||t.thesis||t.content; });
+  if(!hasContent){
+    // 解析不出結構：把原文塞進預覽讓使用者手動改，不空白
+    result.theories=[{name:"拍照匯入",thesis:"",judgment:"",content:text}];
+    result.rawText=text;
+    result.parseWarning="已把辨識文字放進內容欄，請手動整理。";
+  }
+  return result;
+}
+function geminiRecognize(file){
+  var key=geminiKey();
+  if(!key) return Promise.reject(new Error("NO_KEY"));
+  return fileToBase64(file).then(function(img){
+    if(!img.data) throw new Error("照片讀取失敗（空檔案），請重選照片。");
+    var prompt="你是台灣法律考試筆記整理助手。辨識這張照片中的手寫或印刷繁體中文法律筆記（可能有便利貼疊在法典上，只整理筆記主體，法典印刷字只在與筆記相關時參考）。"
+      +"格式自由，不用 JSON。可以的話盡量分出：爭點名稱、學說名稱、主旨、判決字號、內容；分不出來或對不上欄位的文字，直接逐字寫出來就好，不要省略、不要丟掉任何辨識到的文字。"
+      +"規則：看不懂的字用［？］標記並另外列出，絕對不要亂編或猜測補完；判決字號只寫照片上真的有的；保留條號與數字原樣。";
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(geminiModel())+":generateContent",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({
+        contents:[{role:"user",parts:[{inline_data:{mime_type:img.mime,data:img.data}},{text:prompt}]}],
+        generationConfig:{temperature:0.1,maxOutputTokens:8192}
+      })
+    });
+  }).then(function(r){
+    return r.text().then(function(bodyText){
+      var data=null;
+      try{ data=JSON.parse(bodyText); }catch(e){}
+      if(!r.ok){
+        var msg=(data&&data.error&&data.error.message)||bodyText.slice(0,300)||("HTTP "+r.status);
+        if(r.status===400 && /API key/i.test(msg)) throw new Error("金鑰好像不對，請檢查貼上的金鑰是否完整，或到 aistudio.google.com/apikey 重新申請一支。原始訊息："+msg);
+        if(r.status===403) throw new Error("金鑰被拒絕（403）：可能金鑰無效、被停用，或專案未啟用。請到 aistudio.google.com/apikey 檢查。原始訊息："+msg);
+        if(r.status===404) throw new Error("找不到模型「"+geminiModel()+"」，請把模型欄改回 "+GEMINI_DEFAULT_MODEL+" 再試。原始訊息："+msg);
+        if(r.status===429) throw new Error("免費額度暫時用完或太頻繁（429），等幾分鐘或明天再試，不會扣錢。原始訊息："+msg);
+        throw new Error("Gemini 辨識失敗（HTTP "+r.status+"）："+msg);
+      }
+      if(!data) throw new Error("Gemini 回傳不是 JSON，原始回傳："+bodyText.slice(0,600));
+      return parseGeminiResponse(data);
+    });
+  }).catch(function(err){
+    if(err && err.message==="NO_KEY") throw err;
+    if(err instanceof TypeError) throw new Error("連不到 Gemini（網路或瀏覽器擋下請求），請確認網路後重拍。原始錯誤："+err.message);
+    throw err;
+  });
+}
+function loadTesseract(){
+  return new Promise(function(resolve,reject){
+    if(window.Tesseract) return resolve(window.Tesseract);
+    var sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    sc.onload = function(){ window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR 元件載入失敗")); };
+    sc.onerror = function(){ reject(new Error("OCR 元件載入失敗，請確認網路後再試")); };
+    document.head.appendChild(sc);
+  });
+}
+function basicOcr(file){
+  ocrSetStatus("基本 OCR 辨識中，第一次要下載繁中模型，請稍等…");
+  return loadTesseract().then(function(Tesseract){
+    return Tesseract.recognize(file,"chi_tra",{logger:function(m){
+      if(m && m.status==="recognizing text" && typeof m.progress==="number") ocrSetStatus("基本 OCR 辨識中… "+Math.round(m.progress*100)+"%");
+    }});
+  }).then(function(result){
+    var text = result && result.data ? String(result.data.text||"").trim() : "";
+    document.getElementById("ocrText").value=text;
+    ocrSetTheories([{name:"拍照匯入",thesis:"",judgment:"",content:text}]);
+    var firstLine=text.split(/\n/).map(function(x){return x.trim();}).filter(Boolean)[0]||"";
+    if(firstLine && !document.getElementById("ocrTitle").value.trim()) document.getElementById("ocrTitle").value=firstLine.slice(0,60);
+    ocrSetStatus(text?"基本 OCR 完成（手寫字準度有限），請確認修改後再存。":"辨識不到文字，請靠近重拍或手動輸入。");
+  }).catch(function(err){ ocrSetStatus("基本 OCR 失敗："+(err&&err.message?err.message:"網路或瀏覽器不支援")); });
+}
+document.getElementById("ocrBasicBtn").addEventListener("click",function(){ if(ocrCurrentFile) basicOcr(ocrCurrentFile); });
+document.getElementById("ocrFile").addEventListener("change",function(e){
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  if(!/^image\//.test(file.type)){ ocrSetStatus("這不是圖片檔案，請選照片再試。"); return; }
+  ocrCurrentFile=file;
+  if(ocrObjectUrl) URL.revokeObjectURL(ocrObjectUrl);
+  ocrObjectUrl = URL.createObjectURL(file);
+  document.getElementById("ocrPreview").src = ocrObjectUrl;
+  document.getElementById("ocrBox").hidden = false;
+  document.getElementById("ocrBasicBtn").hidden = false;
+  renderOcrTargets();
+  if(!geminiKey()){
+    ocrSetTheories([{}]);
+    ocrSetStatus("還沒填 Gemini 金鑰：到上方連結 aistudio.google.com/apikey 免費申請，貼進金鑰欄後再拍一次；或按「改用基本 OCR」先用舊辨識（手寫字準度有限）。");
+    document.getElementById("geminiKey").focus();
+    return;
+  }
+  ocrSetStatus("Gemini 辨識中…");
+  geminiRecognize(file).then(function(res){
+    document.getElementById("ocrTitle").value=String(res.title||"").slice(0,80);
+    ocrSetTheories(Array.isArray(res.theories)?res.theories:[]);
+    document.getElementById("ocrUncertain").value=String(res.uncertain||"");
+    document.getElementById("ocrText").value=String(res.rawText||"");
+    ocrSetStatus((res.parseWarning?res.parseWarning+" ":"辨識完成，")+"請對照照片確認修改（特別是［？］和不確定欄），選好科目環節再按「確認存成新爭點」。");
+  }).catch(function(err){
+    if(err && err.message==="NO_KEY"){ ocrSetStatus("還沒填 Gemini 金鑰，請先申請貼上再拍。"); return; }
+    var em=err&&err.message?err.message:"辨識失敗"; ocrSetStatus(em+" 也可以按「改用基本 OCR」或手動輸入。"); document.getElementById("ocrText").value="【辨識失敗】"+em; ocrSetTheories([{}]);
+  });
+});
+document.getElementById("ocrClearBtn").addEventListener("click",function(){
+  document.getElementById("ocrBox").hidden = true;
+  document.getElementById("ocrText").value = "";
+  document.getElementById("ocrTitle").value = "";
+  document.getElementById("ocrUncertain").value = "";
+  document.getElementById("ocrTheories").innerHTML = "";
+  document.getElementById("ocrBasicBtn").hidden = true;
+  ocrCurrentFile=null;
+  ocrSetStatus("");
+});
+document.getElementById("ocrSaveBtn").addEventListener("click",function(){
+  var title = document.getElementById("ocrTitle").value.trim();
+  if(!title){ toast("先填爭點名稱"); document.getElementById("ocrTitle").focus(); return; }
+  var theories=[];
+  document.querySelectorAll("#ocrTheories .ocr-theory").forEach(function(box){
+    var t={id:uid(),
+      name:box.querySelector('[data-f="name"]').value.trim(),
+      thesis:box.querySelector('[data-f="thesis"]').value.trim(),
+      judgment:box.querySelector('[data-f="judgment"]').value.trim(),
+      content:box.querySelector('[data-f="content"]').value.trim(),
+      flagged:false};
+    if(t.name||t.thesis||t.judgment||t.content) theories.push(t);
+  });
+  if(!theories.length){
+    var text=document.getElementById("ocrText").value.trim();
+    if(!text){ toast("先確認辨識內容，不能空白"); return; }
+    theories=[{id:uid(),name:"拍照匯入",thesis:"",judgment:"",content:text,flagged:false}];
+  }
+  var subj = state.subjects.filter(function(s){ return s.id===document.getElementById("ocrSubject").value; })[0] || state.subjects[0];
+  if(!subj){ toast("先新增一個科目"); return; }
+  var sec = subj.sections.filter(function(s){ return s.id===document.getElementById("ocrSection").value; })[0] || subj.sections[0];
+  if(!sec){ sec = {id:uid(),name:"未分類",issues:[]}; subj.sections.push(sec); }
+  var issue = {id:uid(),title:title,theories:theories};
+  sec.issues.push(issue);
+  expandedIssues[issue.id] = true;
+  markDirty();
+  saveAll(true);
+  renderLibrary();
+  ocrSetStatus("已存成新爭點「"+title+"」（"+theories.length+" 個學說），並自動同步到雲端。");
+  toast("已存成新爭點");
+});
+
+/* ================= 自動雲端同步 ================= */
+var CLOUD_URL="https://kvdb.io/23AKFmUNo727ALLEvMhKww/bhNPCilh6NofhQUrQVcGUEzluULGC9CB";
+var cloudBusy=false, cloudTimer=null, lastCloudAt=0;
+function cloudStatus(msg){ var el=document.getElementById("saveSub"); if(el) el.textContent=msg; }
+function cloudPush(){
+  if(cloudBusy) return; cloudBusy=true;
+  var payload={state:state,savedAt:savedAt||Date.now()};
+  fetch(CLOUD_URL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+    .then(function(r){ if(r.ok){ lastCloudAt=payload.savedAt; cloudStatus("已自動同步到雲端 "+nowTime(payload.savedAt)); } })
+    .catch(function(){ cloudStatus("離線中，資料保留在本機，連網後自動同步"); })
+    .then(function(){ cloudBusy=false; });
+}
+function cloudPull(){
+  fetch(CLOUD_URL+"?t="+Date.now())
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(data){
+      if(!data||!data.state){ if(savedAt) cloudPush(); return; }
+      var remoteAt=data.savedAt||0;
+      if(remoteAt>(savedAt||0) && !dirty){
+        state=normalize(data.state); savedAt=remoteAt; dirty=false;
+        writeJSON(MAIN_KEY,{state:state,savedAt:savedAt});
+        writeJSON(DRAFT_KEY,{state:state,dirty:false,savedAt:savedAt,draftAt:savedAt});
+        renderLibrary(); renderSaveStatus();
+        if(view==="cards") renderCards();
+        if(view==="quiz") renderQuiz();
+        if(view==="records") renderRecords();
+        cloudStatus("已從雲端同步 "+nowTime(remoteAt));
+        toast("已同步其他裝置的爭點");
+      }else if((savedAt||0)>remoteAt){ cloudPush(); }
+      else cloudStatus("雲端已同步");
+    })
+    .catch(function(){ cloudStatus("離線中，資料保留在本機"); });
+}
+var _saveAll=saveAll;
+saveAll=function(showToast){ var ok=_saveAll(showToast); cloudPush(); return ok; };
+setInterval(function(){ if(!dirty) cloudPull(); },15000);
+document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible"&&!dirty) cloudPull(); });
+window.addEventListener("online",function(){ cloudPull(); });
+cloudPull();
+
+
+/* ================= 每日使用時間統計 =================
+   定義：頁面可見 + 視窗有焦點 + 最近 2 分鐘內有活動（鍵盤/觸控/滑鼠/捲動/點擊）才計「使用」；
+   閒置超過 2 分鐘自動暫停。打字＝輸入框聚焦且最近 60 秒內有打字/輸入活動。
+   測驗/單字卡＝使用中且停留在該分頁。子項目與總時間重疊，不相加。
+   以 Asia/Taipei 日期切日；每台裝置分開記錄、同步合併取各裝置最大值後加總，避免重複灌水。 */
+var USAGE_KEY="fakedian.usage.v1", DEVICE_KEY="fakedian.device.v1";
+var USAGE_IDLE_MS=120000, USAGE_TYPING_MS=60000;
+var usageDeviceId=(function(){
+  try{
+    var id=localStorage.getItem(DEVICE_KEY);
+    if(!id){ id="dev-"+uid(); localStorage.setItem(DEVICE_KEY,id); }
+    return id;
+  }catch(e){ return "dev-unknown"; }
+})();
+function usageBlankDay(){ return {total:0,typing:0,quiz:0,cards:0}; }
+function usageNormalize(raw){
+  var out={devices:{}};
+  if(!raw||typeof raw!=="object"||!raw.devices||typeof raw.devices!=="object") return out;
+  Object.keys(raw.devices).forEach(function(dev){
+    var days=raw.devices[dev]&&raw.devices[dev].days;
+    if(!days||typeof days!=="object") return;
+    out.devices[dev]={days:{}};
+    Object.keys(days).forEach(function(d){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      var v=days[d]||{};
+      out.devices[dev].days[d]={
+        total:Math.max(0,Number(v.total)||0),typing:Math.max(0,Number(v.typing)||0),
+        quiz:Math.max(0,Number(v.quiz)||0),cards:Math.max(0,Number(v.cards)||0)
+      };
+    });
+  });
+  return out;
+}
+var usageData=usageNormalize(readJSON(USAGE_KEY));
+if(!usageData.devices[usageDeviceId]) usageData.devices[usageDeviceId]={days:{}};
+function taipeiDateKey(ts){
+  try{
+    var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(ts));
+    var o={}; parts.forEach(function(x){ o[x.type]=x.value; });
+    return o.year+"-"+o.month+"-"+o.day;
+  }catch(e){
+    var d=new Date(ts+8*3600000);
+    function p(n){ return (n<10?"0":"")+n; }
+    return d.getUTCFullYear()+"-"+p(d.getUTCMonth()+1)+"-"+p(d.getUTCDate());
+  }
+}
+function usageDay(dateKey){
+  var dev=usageData.devices[usageDeviceId];
+  if(!dev.days[dateKey]) dev.days[dateKey]=usageBlankDay();
+  return dev.days[dateKey];
+}
+function usageTotals(dateKey){
+  var t=usageBlankDay();
+  Object.keys(usageData.devices).forEach(function(dev){
+    var d=usageData.devices[dev].days[dateKey];
+    if(!d) return;
+    t.total+=d.total; t.typing+=d.typing; t.quiz+=d.quiz; t.cards+=d.cards;
+  });
+  return t;
+}
+function fmtDuration(sec){
+  sec=Math.round(sec);
+  if(sec<60) return sec+" 秒";
+  var m=Math.floor(sec/60), h=Math.floor(m/60);
+  if(h>0) return h+" 小時 "+(m%60)+" 分";
+  return m+" 分 "+(sec%60)+" 秒";
+}
+function renderUsage(){
+  var el=document.getElementById("usageCard");
+  if(!el) return;
+  var now=Date.now(), todayKey=taipeiDateKey(now), t=usageTotals(todayKey);
+  var days=[];
+  for(var i=6;i>=0;i--){
+    var key=taipeiDateKey(now-i*86400000);
+    days.push({key:key,label:(i===0?"今天":key.slice(5).replace("-","/")),total:usageTotals(key).total});
+  }
+  var max=Math.max.apply(null,days.map(function(d){return d.total;}).concat([60]));
+  var html='<h3>⏱️ 今日使用時間</h3>'+
+    '<p class="usage-note">頁面打開且有在操作才計，閒置超過 2 分鐘自動暫停；打字／測驗／單字卡是總時間裡的子項目。</p>'+
+    '<div class="usage-grid">'+
+    '<div class="usage-box"><div class="v">'+fmtDuration(t.total)+'</div><div class="k">今日總使用</div></div>'+
+    '<div class="usage-box"><div class="v">'+fmtDuration(t.typing)+'</div><div class="k">打字</div></div>'+
+    '<div class="usage-box"><div class="v">'+fmtDuration(t.quiz)+'</div><div class="k">測驗／默寫</div></div>'+
+    '<div class="usage-box"><div class="v">'+fmtDuration(t.cards)+'</div><div class="k">單字卡</div></div></div>'+
+    '<div class="usage-week" aria-label="最近 7 天總使用時間">';
+  days.forEach(function(d){
+    html+='<div class="usage-day"><span>'+d.label+'</span><span class="bar"><span class="fill" style="display:block;width:'+Math.round(d.total/max*100)+'%"></span></span><span class="t">'+fmtDuration(d.total)+'</span></div>';
+  });
+  html+='</div>';
+  el.innerHTML=html;
+}
+var usageLastTick=Date.now(), usageLastActivity=Date.now(), usageLastTyping=0;
+var usageFocused=true, usageDirty=false, usageLastSave=0, usageLastPush=0;
+function usageIsEditable(el){
+  return !!(el && (el.isContentEditable || /INPUT|TEXTAREA/.test(el.tagName||"")));
+}
+function usageNoteActivity(e){
+  var now=Date.now();
+  usageLastActivity=now;
+  if(e && (e.type==="input"||e.type==="compositionupdate"||e.type==="compositionend") && usageIsEditable(e.target)){
+    usageLastTyping=now;
+  }else if(e && e.type==="keydown" && usageIsEditable(e.target) && !e.metaKey && !e.ctrlKey && !e.altKey){
+    usageLastTyping=now;
+  }
+}
+["keydown","pointerdown","touchstart","wheel","scroll","click","input","compositionupdate","compositionend"].forEach(function(type){
+  document.addEventListener(type,usageNoteActivity,{passive:true,capture:true});
+});
+window.addEventListener("focus",function(){ usageFocused=true; usageLastTick=Date.now(); });
+window.addEventListener("blur",function(){ usageFocused=false; usageTick(true); usageSave(true); });
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden"){ usageTick(true); usageSave(true); usagePush(true); }
+  else{ usageLastTick=Date.now(); usagePull(); }
+});
+window.addEventListener("pagehide",function(){ usageTick(true); usageSave(true); usagePush(true); });
+function usagePrune(){
+  var cutoff=taipeiDateKey(Date.now()-60*86400000);
+  Object.keys(usageData.devices).forEach(function(dev){
+    Object.keys(usageData.devices[dev].days).forEach(function(d){
+      if(d<cutoff) delete usageData.devices[dev].days[d];
+    });
+  });
+}
+function usageSave(force){
+  var now=Date.now();
+  if(!force && (!usageDirty || now-usageLastSave<5000)) return;
+  usagePrune();
+  if(writeJSON(USAGE_KEY,usageData)){ usageDirty=false; usageLastSave=now; }
+}
+function usageTick(flush){
+  var now=Date.now();
+  var dt=(now-usageLastTick)/1000;
+  usageLastTick=now;
+  if(dt<=0) return;
+  if(dt>5) dt=5; /* 背景節流/休眠回來不灌水，單段最多計 5 秒 */
+  var active=document.visibilityState==="visible" && usageFocused && (now-usageLastActivity)<=USAGE_IDLE_MS;
+  if(active){
+    var day=usageDay(taipeiDateKey(now));
+    day.total+=dt;
+    if(usageIsEditable(document.activeElement) && usageLastTyping && (now-usageLastTyping)<=USAGE_TYPING_MS) day.typing+=dt;
+    if(view==="quiz") day.quiz+=dt;
+    if(view==="cards") day.cards+=dt;
+    usageDirty=true;
+  }
+  usageSave(!!flush);
+  renderUsage();
+}
+setInterval(function(){ usageTick(false); },1000);
+
+/* 使用時間雲端同步：獨立 key，不跟爭點資料互相覆蓋；合併取每裝置每日各項最大值 */
+var USAGE_CLOUD_URL=CLOUD_URL+"-usage-v1";
+var usageCloudBusy=false;
+function usageMerge(remote){
+  var r=usageNormalize(remote), changed=false, localAhead=false;
+  Object.keys(r.devices).forEach(function(dev){
+    if(!usageData.devices[dev]) usageData.devices[dev]={days:{}};
+    Object.keys(r.devices[dev].days).forEach(function(d){
+      var rd=r.devices[dev].days[d];
+      var ld=usageData.devices[dev].days[d]||usageBlankDay();
+      ["total","typing","quiz","cards"].forEach(function(k){
+        if(rd[k]>ld[k]){ ld[k]=rd[k]; changed=true; }
+        else if(ld[k]>rd[k]) localAhead=true;
+      });
+      usageData.devices[dev].days[d]=ld;
+    });
+  });
+  Object.keys(usageData.devices).forEach(function(dev){
+    if(!r.devices[dev]) localAhead=true;
+  });
+  if(changed){ usageDirty=true; usageSave(true); renderUsage(); }
+  return localAhead;
+}
+function usagePull(){
+  fetch(USAGE_CLOUD_URL+"?t="+Date.now())
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(data){
+      if(!data){ usagePush(true); return; }
+      if(usageMerge(data)) usagePush(true);
+    })
+    .catch(function(){});
+}
+function usagePush(force){
+  var now=Date.now();
+  if(usageCloudBusy) return;
+  if(!force && now-usageLastPush<30000) return;
+  usageLastPush=now; usageCloudBusy=true;
+  usageSave(true);
+  fetch(USAGE_CLOUD_URL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(usageData),keepalive:true})
+    .catch(function(){})
+    .then(function(){ usageCloudBusy=false; });
+}
+setInterval(function(){ usagePull(); },60000);
+setInterval(function(){ usagePush(false); },30000);
+renderUsage();
+usagePull();
+
+renderLibrary();
+renderSaveStatus();
+if(dirty){
+  setTimeout(function(){ toast("已回復未儲存的草稿，改完記得按底部「儲存」"); },500);
+}else if(window.__SEED__ && !savedAt){
+  setTimeout(function(){ toast("已載入檔案裡的資料，按底部「儲存」存到這台裝置"); },500);
+}
+</script>
+</body>
+</html>
