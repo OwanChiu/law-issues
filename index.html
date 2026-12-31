@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="法科爭點整理：科目、環節、爭點與學說整理，逐學說默寫測驗，資料保存在裝置本機，可匯出匯入 JSON 在手機、平板、電腦之間傳資料。" />
-<meta name="theme-color" content="#9b2226" />
+<meta name="theme-color" content="#14161a" />
+<link rel="manifest" href="manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="法科爭點" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%239b2226'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='serif' font-weight='bold'%3E%E6%B3%95%3C/text%3E%3C/svg%3E" />
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%239b2226'/%3E%3Ctext x='90' y='122' font-size='94' text-anchor='middle' fill='white' font-family='serif' font-weight='bold'%3E%E6%B3%95%3C/text%3E%3C/svg%3E" />
+<meta name="apple-mobile-web-app-title" content="法科" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
 <title>法科爭點整理</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -442,6 +443,41 @@ textarea{resize:vertical;line-height:1.65}
   .issue-actions .btn.small{padding:8px 14px;min-height:40px}
   .issue-actions .icon-btn{min-width:40px;min-height:40px}
 }
+
+/* ---------- 法條背誦手機一屏 ---------- */
+.lawq-hint{cursor:pointer}
+.lawq-excerpt{cursor:pointer}
+@media (max-width:920px){
+  body[data-view="lawq"]{padding-bottom:calc(76px + var(--bottom-pad))}
+  body[data-view="lawq"] .side-top,body[data-view="lawq"] .side-sync{display:none}
+  body[data-view="lawq"] .layout{padding-top:8px}
+  body[data-view="lawq"] .topbar-in{padding:8px 12px}
+  body[data-view="lawq"] .topbar-in>.btn,body[data-view="lawq"] .stats{display:none}
+  .lawq-toolbar{flex-wrap:nowrap;gap:8px;margin-bottom:8px;align-items:stretch}
+  .lawq-toolbar .grow{flex:1 1 0;min-width:0}
+  .lawq-toolbar label{display:none}
+  .lawq-toolbar select{min-height:42px;font-size:.98rem;padding:6px 8px}
+  .lawq-score{flex-wrap:nowrap;gap:8px;margin-bottom:8px}
+  .lawq-score .box{flex:1 1 0;padding:6px 4px;border-radius:12px}
+  .lawq-score .v{display:inline;font-size:1.08rem}
+  .lawq-score .k{display:inline;margin-left:5px;font-size:.78rem}
+  .lawq-card{padding:14px 14px 12px;border-radius:18px}
+  .lawq-meta{font-size:.86rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lawq-head{font-size:1.55rem;line-height:1.3;margin-bottom:9px}
+  .lawq-hint{padding:10px 12px;font-size:.98rem;line-height:1.55;margin-bottom:11px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .lawq-hint.open{display:block;-webkit-line-clamp:unset;overflow:visible}
+  .lawq-opts{gap:8px}
+  .lawq-opt{min-height:54px;font-size:1.12rem;padding:10px}
+  .lawq-result{margin-top:11px;font-size:.98rem;line-height:1.55}
+  .lawq-result:empty{margin-top:0}
+  .lawq-excerpt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .lawq-excerpt.open{display:block;-webkit-line-clamp:unset;overflow:visible}
+  .lawq-next{margin-top:10px;min-height:52px}
+  .lawq-src{display:none}
+  .lawq-answered .lawq-hint{display:none}
+  .lawq-answered .lawq-head{font-size:1.3rem;margin-bottom:7px}
+}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important}
 }
@@ -863,6 +899,7 @@ var expandedIssues = {};
 
 function switchView(v){
   view = v;
+  document.body.dataset.view = v;
   ["library","quiz","cards","lawq","records"].forEach(function(name){
     document.getElementById("view-"+name).hidden = name!==v;
     document.getElementById("tab-"+name).setAttribute("aria-selected",name===v?"true":"false");
@@ -2032,6 +2069,7 @@ function lawqNewQuestion(){
 function renderLawQ(){
   var root=document.getElementById("lawqRoot");
   if(!root) return;
+  root.classList.remove("lawq-answered");
   if(!lawqCurrent) lawqNewQuestion();
   var chapters=[];
   if(lawqSubject!=="mix"){
@@ -2063,7 +2101,7 @@ function renderLawQ(){
   if(hint.length>90) hint=hint.slice(0,90)+"…";
   html+='<div class="lawq-card"><div class="lawq-meta">'+esc(q.law)+(q.chapter?"・"+esc(q.chapter):"")+'・這是第幾條第幾項？</div>'+
     '<h2 class="lawq-head">（'+esc(q.head)+'）</h2>'+
-    '<div class="lawq-hint">該項內容提示：'+esc(hint)+'</div>'+
+    '<div class="lawq-hint" id="lawqHint" title="點一下展開／收合提示">該項內容提示：'+esc(hint)+'</div>'+
     '<div class="lawq-opts">'+lawqCurrent.opts.map(function(o,i){
       return '<button class="lawq-opt" type="button" data-lawq-opt="'+i+'">'+esc(o.law)+" "+lawqLabel(o)+'</button>';
     }).join("")+'</div>'+
@@ -2074,6 +2112,8 @@ function renderLawQ(){
   root.querySelectorAll("[data-lawq-opt]").forEach(function(btn){
     btn.addEventListener("click",function(){ answerLawQ(parseInt(btn.dataset.lawqOpt,10)); });
   });
+  var hintEl=document.getElementById("lawqHint");
+  if(hintEl) hintEl.addEventListener("click",function(){ hintEl.classList.toggle("open"); });
 }
 function bindLawQToolbar(){
   var sel=document.getElementById("lawqSubject");
@@ -2097,11 +2137,12 @@ function answerLawQ(i){
     else if(j===i) btn.classList.add("wrong");
   });
   var excerpt=q.text.length>220?q.text.slice(0,220)+"…":q.text;
+  root.classList.add("lawq-answered");
   document.getElementById("lawqResult").innerHTML=
     (ok?'<span class="ok">答對了 ✓</span>':'<span class="no">答錯了 ✗</span>')+
     ' 正確答案：<b>'+esc(q.law)+" "+lawqLabel(q)+'</b>（'+esc(q.head)+'）'+
     (q.paraCount===1?'，本條只有一項。':'，本條共 '+q.paraCount+' 項。')+
-    '<br>該項條文：'+esc(excerpt)+
+    '<br><span class="lawq-excerpt" id="lawqExcerpt" title="點一下展開／收合條文">該項條文：'+esc(excerpt)+'</span>'+
     '<button class="btn primary lawq-next" type="button" id="lawqNextBtn">下一題 →</button>';
   /* 更新計分列 */
   var boxes=root.querySelectorAll(".lawq-score .v");
@@ -2111,6 +2152,8 @@ function answerLawQ(i){
     boxes[2].textContent=lawqScore.streak;
     root.querySelectorAll(".lawq-score .k")[2].textContent="連對（最佳 "+lawqScore.best+"）";
   }
+  var exEl=document.getElementById("lawqExcerpt");
+  if(exEl) exEl.addEventListener("click",function(){ exEl.classList.toggle("open"); });
   document.getElementById("lawqNextBtn").addEventListener("click",function(){ lawqCurrent=null; renderLawQ(); });
 }
 
