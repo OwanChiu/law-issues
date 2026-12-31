@@ -2140,7 +2140,8 @@ function answerLawQ(i){
   root.classList.add("lawq-answered");
   document.getElementById("lawqResult").innerHTML=
     (ok?'<span class="ok">答對了 ✓</span>':'<span class="no">答錯了 ✗</span>')+
-    ' 正確答案：<b>'+esc(q.law)+" "+lawqLabel(q)+'</b>（'+esc(q.head)+'）'+
+    '<br>題旨：<b>（'+esc(q.head)+'）</b>'+
+    '<br>正確答案：<b>'+esc(q.law)+" "+lawqLabel(q)+'</b>'+
     (q.paraCount===1?'，本條只有一項。':'，本條共 '+q.paraCount+' 項。')+
     '<br><span class="lawq-excerpt" id="lawqExcerpt" title="點一下展開／收合條文">該項條文：'+esc(excerpt)+'</span>'+
     '<button class="btn primary lawq-next" type="button" id="lawqNextBtn">下一題 →</button>';
