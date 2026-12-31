@@ -161,29 +161,47 @@ details.help li{margin:4px 0}
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line);
 }
-.section-nav{
-  display:flex;align-items:center;gap:8px;
-  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
-  scrollbar-width:none;padding:10px 2px;
+.section-nav,.issue-nav{
+  display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:8px;
+  max-height:118px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;scrollbar-width:thin;padding:10px 2px;
 }
-.section-nav::-webkit-scrollbar{display:none}
-.section-nav .nav-label{
-  flex:none;font-weight:900;color:var(--accent);font-size:.92rem;
-  padding:0 2px;white-space:nowrap;
+.section-nav.expanded,.issue-nav.expanded{max-height:42vh}
+.section-nav::-webkit-scrollbar,.issue-nav::-webkit-scrollbar{width:6px}
+.section-nav::-webkit-scrollbar-thumb,.issue-nav::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.section-nav .nav-label,.issue-nav .nav-label{
+  flex:none;font-weight:900;font-size:.92rem;padding:0 2px;white-space:nowrap;min-height:48px;
+  display:flex;align-items:center;
 }
+.section-nav .nav-label{color:var(--accent)}
+.issue-nav .nav-label{color:var(--navy)}
 .section-nav .nav-subject{
   flex:none;color:var(--muted);font-weight:700;font-size:.85rem;
   white-space:nowrap;padding-left:6px;border-left:1px solid var(--line);
+  min-height:48px;display:flex;align-items:center;
 }
-.section-nav-btn{
-  flex:none;border:1.5px solid var(--line);background:var(--surface);
-  border-radius:999px;padding:9px 16px;min-height:46px;
-  font-weight:700;color:var(--ink);white-space:nowrap;font-size:1rem;
+.section-nav-btn,.issue-nav-btn{
+  flex:none;border:1.5px solid var(--line);border-radius:999px;
+  min-height:48px;padding:10px 17px;font-weight:700;color:var(--ink);
+  font-size:1rem;line-height:1.25;text-align:left;max-width:min(340px,88vw);
+  white-space:normal;word-break:break-word;
 }
+.section-nav-btn{background:var(--surface)}
+.issue-nav-btn{background:var(--surface2);font-size:.96rem}
 .section-nav-btn .n{font-weight:500;color:var(--muted);margin-left:5px;font-size:.86rem}
-.section-nav-btn:hover{border-color:var(--muted)}
+.issue-nav-btn .no{color:var(--accent);font-weight:900;margin-right:6px}
+.section-nav-btn:hover,.issue-nav-btn:hover{border-color:var(--muted)}
 .section-nav-btn.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .section-nav-btn.active .n{color:var(--accent-ink);opacity:.85}
+.issue-nav-btn.active{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+.issue-nav-btn.active .no{color:var(--bg)}
+.nav-expand-btn{
+  flex:none;border:1.5px dashed var(--muted);background:transparent;color:var(--navy);
+  border-radius:999px;min-height:48px;padding:10px 16px;font-weight:800;font-size:.92rem;
+}
+.issue-nav{padding-top:2px;border-top:1px dashed var(--line)}
+.issue-nav[hidden]{display:none}
+.issue-nav .nav-empty{color:var(--muted);padding:8px 2px;min-height:48px;display:flex;align-items:center}
 .section-block{scroll-margin-top:calc(var(--topbar-h,64px) + var(--nav-stack-h,66px) + 10px)}
 .subject-head{scroll-margin-top:calc(var(--topbar-h,64px) + var(--nav-stack-h,66px) + 10px)}
 .issue{scroll-margin-top:calc(var(--topbar-h,64px) + var(--nav-stack-h,66px) + 10px)}
@@ -192,33 +210,9 @@ details.help li{margin:4px 0}
   0%,55%{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
   100%{border-color:var(--line);box-shadow:none}
 }
-/* 第二層：爭點導覽列 */
-.issue-nav{
-  display:flex;align-items:center;gap:8px;
-  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
-  scrollbar-width:none;padding:2px 2px 10px;
-}
-.issue-nav::-webkit-scrollbar{display:none}
-.issue-nav[hidden]{display:none}
-.issue-nav .nav-label{
-  flex:none;font-weight:900;color:var(--navy);font-size:.92rem;
-  padding:0 2px;white-space:nowrap;
-}
-.issue-nav-btn{
-  flex:none;border:1.5px solid var(--line);background:var(--surface2);
-  border-radius:999px;padding:8px 15px;min-height:44px;max-width:72vw;
-  font-weight:700;color:var(--ink);white-space:nowrap;font-size:.96rem;
-  overflow:hidden;text-overflow:ellipsis;
-}
-.issue-nav-btn .no{color:var(--accent);font-weight:900;margin-right:6px}
-.issue-nav-btn:hover{border-color:var(--muted)}
-.issue-nav-btn.active{background:var(--navy);border-color:var(--navy);color:var(--bg)}
-.issue-nav-btn.active .no{color:var(--bg)}
-.issue-nav .nav-empty{color:var(--muted);white-space:nowrap;padding:8px 2px}
 @media (max-width:920px){
   .nav-stack{margin-inline:-16px;padding-inline:16px}
-  .section-nav-btn{padding:10px 17px;min-height:48px}
-  .issue-nav-btn{padding:9px 16px;min-height:46px}
+  .section-nav,.issue-nav{max-height:118px}
 }
 
 /* ---------- bottom save bar ---------- */
@@ -966,6 +960,8 @@ function renderLibrary(){
 /* ================= 環節導覽 ================= */
 var activeSectionId = "";
 var openSectionId = "";      /* 第二層爭點列目前展開的環節 */
+var sectionNavExpanded = false;
+var issueNavExpanded = false;
 var activeIssueId = "";
 var lastNavEntries = [];
 function measureTopbar(){
@@ -975,6 +971,24 @@ function measureTopbar(){
 function measureNavStack(){
   var stack = document.getElementById("navStack");
   if(stack) document.documentElement.style.setProperty("--nav-stack-h", stack.offsetHeight+"px");
+}
+function navExpandBtn(kind,expanded){
+  return '<button class="nav-expand-btn" type="button" data-nav-expand="'+kind+'" hidden>'+
+    (expanded?"收起 ▲":"展開全部 ▼")+"</button>";
+}
+function refreshNavExpand(bar){
+  if(!bar) return;
+  var btn = bar.querySelector("[data-nav-expand]");
+  if(!btn) return;
+  var expanded = bar.classList.contains("expanded");
+  /* 收起狀態下內容超過兩排才需要展開鈕；展開狀態永遠顯示收起鈕 */
+  btn.hidden = !expanded && bar.scrollHeight <= bar.clientHeight + 4;
+  btn.textContent = expanded ? "收起 ▲" : "展開全部 ▼";
+}
+function scrollBtnIntoNav(bar,btn){
+  if(!bar||!btn) return;
+  var top = btn.offsetTop - bar.clientHeight/2 + btn.clientHeight/2;
+  bar.scrollTo({top:Math.max(0,top),behavior:"smooth"});
 }
 function renderSectionNav(entries){
   var nav = document.getElementById("sectionNav");
@@ -998,9 +1012,12 @@ function renderSectionNav(entries){
       '" type="button" data-nav-section="'+en.section.id+'" aria-expanded="'+(en.section.id===openSectionId)+'">'+esc(en.section.name)+
       '<span class="n">'+en.issues.length+"</span></button>";
   });
+  html += navExpandBtn("section",sectionNavExpanded);
   nav.innerHTML = html;
+  nav.classList.toggle("expanded",sectionNavExpanded);
   renderIssueNav();
   measureNavStack();
+  requestAnimationFrame(function(){ refreshNavExpand(nav); refreshNavExpand(document.getElementById("issueNav")); });
 }
 function renderIssueNav(){
   var bar = document.getElementById("issueNav");
@@ -1018,7 +1035,10 @@ function renderIssueNav(){
         '<span class="no">'+(i+1)+"</span>"+esc(it.title||"未命名爭點")+"</button>";
     });
   }
+  html += navExpandBtn("issue",issueNavExpanded);
   bar.innerHTML = html;
+  bar.classList.toggle("expanded",issueNavExpanded);
+  requestAnimationFrame(function(){ refreshNavExpand(bar); });
 }
 function setActiveIssue(id,scrollNav){
   activeIssueId = id || "";
@@ -1028,11 +1048,7 @@ function setActiveIssue(id,scrollNav){
     b.classList.toggle("active", b.dataset.navIssue===activeIssueId);
   });
   if(scrollNav && activeIssueId){
-    var btn = bar.querySelector('[data-nav-issue="'+activeIssueId+'"]');
-    if(btn){
-      var target = btn.offsetLeft - bar.clientWidth/2 + btn.clientWidth/2;
-      bar.scrollTo({left:Math.max(0,target),behavior:"smooth"});
-    }
+    scrollBtnIntoNav(bar,bar.querySelector('[data-nav-issue="'+activeIssueId+'"]'));
   }
 }
 function setActiveSection(id,scrollNav){
@@ -1044,14 +1060,17 @@ function setActiveSection(id,scrollNav){
     b.classList.toggle("active", b.dataset.navSection===id);
   });
   if(scrollNav){
-    var btn = nav.querySelector('[data-nav-section="'+id+'"]');
-    if(btn){
-      var target = btn.offsetLeft - nav.clientWidth/2 + btn.clientWidth/2;
-      nav.scrollTo({left:Math.max(0,target),behavior:"smooth"});
-    }
+    scrollBtnIntoNav(nav,nav.querySelector('[data-nav-section="'+id+'"]'));
   }
 }
 document.getElementById("sectionNav").addEventListener("click",function(e){
+  if(e.target.closest("[data-nav-expand]")){
+    sectionNavExpanded = !sectionNavExpanded;
+    var navEl = document.getElementById("sectionNav");
+    navEl.classList.toggle("expanded",sectionNavExpanded);
+    refreshNavExpand(navEl); measureNavStack();
+    return;
+  }
   var btn = e.target.closest("[data-nav-section]");
   if(!btn) return;
   var id = btn.dataset.navSection;
@@ -1074,6 +1093,13 @@ document.getElementById("sectionNav").addEventListener("click",function(e){
   if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
 });
 document.getElementById("issueNav").addEventListener("click",function(e){
+  if(e.target.closest("[data-nav-expand]")){
+    issueNavExpanded = !issueNavExpanded;
+    var barEl = document.getElementById("issueNav");
+    barEl.classList.toggle("expanded",issueNavExpanded);
+    refreshNavExpand(barEl); measureNavStack();
+    return;
+  }
   var btn = e.target.closest("[data-nav-issue]");
   if(!btn) return;
   var el = document.getElementById("issue-"+btn.dataset.navIssue);
