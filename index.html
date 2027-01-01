@@ -318,6 +318,9 @@ textarea{resize:vertical;line-height:1.65}
 .lawq-opt.correct{border-color:#1a7f37;background:rgba(26,127,55,.12)}
 .lawq-opt.wrong{border-color:#c0392b;background:rgba(192,57,43,.12)}
 .lawq-opt:disabled{cursor:default;opacity:.92}
+.lawq-opt-head{display:block;margin-top:3px;font-size:.92rem;font-weight:700;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+.lawq-opt.correct .lawq-opt-head{color:#1a7f37}
+.lawq-opt.wrong .lawq-opt-head{color:#c0392b}
 .lawq-result{margin-top:16px;line-height:1.75;font-size:1.05rem}
 .lawq-result .ok{color:#1a7f37;font-weight:900}
 .lawq-result .no{color:#c0392b;font-weight:900}
@@ -483,6 +486,11 @@ textarea{resize:vertical;line-height:1.65}
   .lawq-src{display:none}
   .lawq-answered .lawq-hint{display:none}
   .lawq-answered .lawq-head{font-size:1.3rem;margin-bottom:7px}
+  .lawq-answered .lawq-opts{gap:6px}
+  .lawq-answered .lawq-opt{min-height:0;padding:7px 10px;font-size:1.02rem;line-height:1.3}
+  .lawq-answered .lawq-opt-head{font-size:.86rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lawq-answered .lawq-result{margin-top:8px;line-height:1.45}
+  .lawq-answered .lawq-next{margin-top:8px;min-height:48px}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important}
@@ -2149,8 +2157,11 @@ function answerLawQ(i){
   root.querySelectorAll("[data-lawq-opt]").forEach(function(btn,j){
     var o=lawqCurrent.opts[j];
     btn.disabled=true;
-    if(o.law===q.law&&o.no===q.no&&o.para===q.para) btn.classList.add("correct");
+    var isAns=(o.law===q.law&&o.no===q.no&&o.para===q.para);
+    if(isAns) btn.classList.add("correct");
     else if(j===i) btn.classList.add("wrong");
+    btn.innerHTML=esc(o.law)+" "+lawqLabel(o)+(isAns?" ✓":(j===i?" ✗":""))+'<span class="lawq-opt-head">條旨：（'+esc(o.head||"")+'）</span>';
+    btn.title="條旨：（"+(o.head||"")+"）";
   });
   var excerpt=q.text.length>220?q.text.slice(0,220)+"…":q.text;
   root.classList.add("lawq-answered");
