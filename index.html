@@ -142,6 +142,12 @@ details.help li{margin:4px 0}
 .tag{background:var(--navy-soft);color:var(--navy);border-radius:999px;padding:2px 11px;font-size:.85rem;font-weight:700}
 .tag.empty{background:var(--surface2);color:var(--muted)}
 .issue-preview{color:var(--muted);margin:8px 0 0;font-size:.94rem;overflow-wrap:anywhere}
+.issue-summary{color:var(--ink);margin:7px 0 0;font-size:.96rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.issue-summary .k{color:var(--accent);font-weight:900;margin-right:6px}
+.flash-summary{color:var(--muted);margin:0 0 14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.flash-summary .k{color:var(--accent);font-weight:900;margin-right:6px}
+.quiz-summary{color:var(--muted);margin:6px 0 0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.quiz-summary .k{color:var(--accent);font-weight:900;margin-right:6px}
 .theory-view{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
 .theory-view h4{margin:0 0 6px;font-size:1.02rem}
 .theory-view h4 .idx{color:var(--accent);margin-right:6px}
@@ -685,7 +691,7 @@ function normalize(raw){
       var section = {id:String(sec.id||uid()),name:String(sec.name||"未命名環節"),issues:[]};
       (Array.isArray(sec.issues)?sec.issues:[]).forEach(function(it){
         if(!it || typeof it!=="object") return;
-        var issue = {id:String(it.id||uid()),title:String(it.title||""),theories:[]};
+        var issue = {id:String(it.id||uid()),title:String(it.title||""),summary:String(it.summary||""),theories:[]};
         (Array.isArray(it.theories)?it.theories:[]).forEach(function(t){
           if(!t || typeof t!=="object") return;
           issue.theories.push({
@@ -936,7 +942,7 @@ function renderChips(){
 function issueMatches(x){
   if(!searchQuery) return true;
   var q = searchQuery.toLowerCase();
-  var hay = [x.subject.name,x.section.name,x.issue.title];
+  var hay = [x.subject.name,x.section.name,x.issue.title,x.issue.summary||""];
   x.issue.theories.forEach(function(t){ hay.push(t.name,t.thesis,t.judgment,t.content); });
   return hay.join("\n").toLowerCase().indexOf(q) >= 0;
 }
@@ -999,6 +1005,7 @@ function renderLibrary(){
           sortBtns("issue",it.id,realIndex,sec.issues.length)+
           '<button class="icon-btn danger" type="button" data-act="delete-issue" data-id="'+it.id+'" aria-label="刪除爭點">'+ICON.trash+"</button>"+
           "</span></div>"+
+          ((it.summary||"").trim() ? '<p class="issue-summary"><span class="k">簡介</span>'+esc(it.summary)+"</p>" : "")+
           '<div class="theory-tags">'+tags+"</div>"+preview+
           (expanded ? it.theories.map(theoryView).join("") : "")+
           '<button class="btn ghost small" type="button" data-act="toggle-issue" data-id="'+it.id+'" style="margin-top:8px">'+
@@ -1256,7 +1263,7 @@ function addIssue(subjectId,sectionId){
     sec = {id:uid(),name:"未分類",issues:[]};
     subj.sections.push(sec);
   }
-  var issue = {id:uid(),title:"",theories:[blankTheory()]};
+  var issue = {id:uid(),title:"",summary:"",theories:[blankTheory()]};
   sec.issues.push(issue);
   expandedIssues[issue.id] = true;
   markDirty(); renderLibrary();
@@ -1393,6 +1400,8 @@ function renderEditor(){
     '<p class="crumb">'+esc(x.subject.name)+" ＞ "+esc(x.section.name)+"　・　打字會自動保留草稿，改完按底部「儲存」正式存檔。</p>"+
     '<label class="fl" for="issueTitleInput">爭點名稱</label>'+
     '<input type="text" id="issueTitleInput" value="'+esc(it.title)+'" placeholder="例如：無權代理之效力" />'+
+    '<label class="fl" for="issueSummaryInput">爭點簡介<span class="hint">選填，可自由選擇要不要寫；空白就不顯示</span></label>'+
+    '<textarea id="issueSummaryInput" rows="3" placeholder="例如：先判斷代理權存在與否，再看本人是否承認、相對人善意與否。（可不填）">'+esc(it.summary||"")+"</textarea>"+
     theoriesHtml+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">'+
     '<button class="btn dark" type="button" data-eact="add-theory">＋ 新增學說</button>'+
@@ -1404,6 +1413,11 @@ document.getElementById("sheetRoot").addEventListener("input",function(e){
   if(!x) return;
   if(e.target.id==="issueTitleInput"){
     x.issue.title = e.target.value;
+    markDirty();
+    return;
+  }
+  if(e.target.id==="issueSummaryInput"){
+    x.issue.summary = e.target.value;
     markDirty();
     return;
   }
@@ -1503,7 +1517,7 @@ function diceSimilarity(a,b){
   return (2*hit)/(ka.length+kb.length);
 }
 function issueText(issue){
-  var parts = [issue.title];
+  var parts = [issue.title,issue.summary||""];
   issue.theories.forEach(function(t){ parts.push(t.name,t.thesis,t.judgment,t.content); });
   return parts.join("\n");
 }
@@ -1568,7 +1582,7 @@ function startQuiz(issueId){
     return {id:t.id,name:t.name,thesis:t.thesis,judgment:t.judgment,content:t.content};
   });
   quiz = {
-    issueId:picked.issue.id,title:picked.issue.title||"未命名爭點",
+    issueId:picked.issue.id,title:picked.issue.title||"未命名爭點",summary:picked.issue.summary||"",
     subject:picked.subject.name,section:picked.section.name,
     theories:theories,step:0,phase:"write",
     answers:theories.map(function(){ return {thesis:"",judgment:"",content:""}; }),
@@ -1695,6 +1709,7 @@ function renderQuiz(){
   var head = '<div class="quiz-card">'+
     '<p style="color:var(--muted);margin:0;font-size:.92rem">'+esc(quiz.subject)+" ＞ "+esc(quiz.section)+"</p>"+
     "<h2>"+esc(quiz.title)+"</h2>"+
+    ((quiz.summary||"").trim() ? '<p class="quiz-summary"><span class="k">簡介</span>'+esc(quiz.summary)+"</p>" : "")+
     '<div class="progress" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
     '<p style="color:var(--muted);margin:2px 0 0;font-size:.9rem">第 '+(quiz.step+1)+" / "+quiz.theories.length+" 個學說</p>"+
     '<div style="margin-top:10px">'+markBtnHtml(t.id)+"</div>";
@@ -1860,7 +1875,7 @@ function allCards(){
         issue.theories.forEach(function(t){
           if(cardMarkedOnly && !t.flagged) return;
           if(!(t.name||t.thesis||t.judgment||t.content)) return;
-          out.push({key:t.id,subject:subj.name,section:sec.name,issue:issue.title||"未命名爭點",theory:t});
+          out.push({key:t.id,subject:subj.name,section:sec.name,issue:issue.title||"未命名爭點",summary:issue.summary||"",theory:t});
         });
       });
     });
@@ -1913,6 +1928,7 @@ function renderCards(){
   html += '<div class="flash-stage"><div class="flashcard'+(cardFlipped?" flipped":"")+'" id="flashcard" role="button" tabindex="0" aria-label="單字卡，點一下翻面，左右滑換卡">'+
     '<div class="flash-inner">'+
       '<div class="flash-face flash-front">'+meta()+
+        ((card.summary||"").trim() ? '<p class="flash-summary"><span class="k">簡介</span>'+esc(card.summary)+"</p>" : "")+
         '<h2 class="flash-theory">'+esc(t.name||"未命名學說")+'</h2>'+
         '<div class="flash-label">主旨</div><div class="flash-text">'+esc(t.thesis||"（尚未填主旨）")+'</div>'+
         '<div class="flash-hint">點卡翻面看內容・左右滑換卡</div></div>'+
@@ -2305,7 +2321,7 @@ function mergeState(incoming){
       if(!sec){ subj.sections.push(isec); return; }
       isec.issues.forEach(function(iissue){
         var existing = sec.issues.filter(function(i){ return i.title===iissue.title; })[0];
-        if(existing) existing.theories = iissue.theories;
+        if(existing){ existing.summary = iissue.summary||""; existing.theories = iissue.theories; }
         else sec.issues.push(iissue);
       });
     });
@@ -2905,7 +2921,7 @@ document.getElementById("ocrSaveBtn").addEventListener("click",function(){
   if(!subj){ toast("先新增一個科目"); return; }
   var sec = subj.sections.filter(function(s){ return s.id===document.getElementById("ocrSection").value; })[0] || subj.sections[0];
   if(!sec){ sec = {id:uid(),name:"未分類",issues:[]}; subj.sections.push(sec); }
-  var issue = {id:uid(),title:title,theories:theories};
+  var issue = {id:uid(),title:title,summary:"",theories:theories};
   sec.issues.push(issue);
   expandedIssues[issue.id] = true;
   markDirty();
