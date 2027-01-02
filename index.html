@@ -572,15 +572,15 @@ textarea{resize:vertical;line-height:1.65}
 
       <div class="home-hero" id="homeHero" aria-label="考試倒數與每日詩詞"></div>
       <div class="usage-card" id="usageCard" aria-label="每日使用時間統計"></div>
-      <div class="tools-card" aria-label="法條查詢與拍照匯入">
+      <div class="tools-card" aria-label="法條查詢與 Gemini 設定">
         <h3>⚖️ 法條查詢</h3>
         <p>輸入「民法184」或「民訴277」，直接跳全國法規資料庫對應條文。其他法規名稱也可以，會開法規搜尋。</p>
         <div class="tool-row">
           <input type="text" id="lawQuery" placeholder="例如：民法184、民訴277、刑法271" aria-label="法條查詢" />
           <button class="btn primary" type="button" id="lawGoBtn">查法條</button>
         </div>
-        <h3 style="margin-top:20px">📷 拍照匯入爭點（Gemini AI 辨識）</h3>
-        <p>拍手寫筆記或法典照片，Gemini 會辨識並整理成爭點格式，你確認修改後才存入。免費層不用綁卡；照片會送到 Google 辨識。</p>
+        <h3 style="margin-top:20px">🐱 問貓貓 Gemini 設定</h3>
+        <p>右下角「問貓貓」用的金鑰，免費層不用綁卡。</p>
         <div class="gemini-settings">
           <label class="fl" for="geminiKey">Gemini API 金鑰（只存這台裝置，不同步、不上雲）</label>
           <input type="password" id="geminiKey" placeholder="貼上你的 Gemini API 金鑰" autocomplete="off" />
@@ -589,33 +589,6 @@ textarea{resize:vertical;line-height:1.65}
           <p id="geminiKeyHint"></p>
           <p>還沒有金鑰？到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 用 Google 帳號免費申請，複製金鑰貼到上面即可。每台裝置要各貼一次。</p>
         </div>
-        <div class="tool-row">
-          <label class="btn primary" for="ocrFile" style="cursor:pointer">📷 拍照／選照片辨識</label>
-          <input type="file" id="ocrFile" accept="image/*" capture="environment" hidden />
-          <button class="btn" type="button" id="ocrBasicBtn" hidden>改用基本 OCR 辨識這張</button>
-          <span class="ocr-status" id="ocrStatus" role="status" aria-live="polite"></span>
-        </div>
-        <div id="ocrBox" hidden>
-          <img class="ocr-preview" id="ocrPreview" alt="上傳的照片預覽" />
-          <label class="fl" for="ocrTitle">爭點名稱（可修改）</label>
-          <input type="text" id="ocrTitle" placeholder="例如：法人可否作為侵權行為主體" />
-          <div class="tool-grid">
-            <div><label class="fl" for="ocrSubject">科目</label><select id="ocrSubject"></select></div>
-            <div><label class="fl" for="ocrSection">環節</label><select id="ocrSection"></select></div>
-          </div>
-          <div id="ocrTheories"></div>
-          <button class="btn" type="button" id="ocrAddTheoryBtn" style="margin-top:12px">＋ 新增學說</button>
-          <label class="fl" for="ocrUncertain">看不懂／不確定的字（請對照照片確認）</label>
-          <textarea id="ocrUncertain" rows="2" placeholder="Gemini 不確定的地方會列在這裡"></textarea>
-          <label class="fl" for="ocrText">原始辨識文字（備查，可修改）</label>
-          <textarea id="ocrText" rows="6" placeholder="辨識原文會出現在這裡"></textarea>
-          <div class="tool-row" style="margin-top:12px">
-            <button class="btn primary" type="button" id="ocrSaveBtn">確認存成新爭點</button>
-            <button class="btn" type="button" id="ocrClearBtn">清除重拍</button>
-          </div>
-        </div>
-      </div>
-      <div class="nav-stack" id="navStack">
         <nav class="section-nav" id="sectionNav" aria-label="環節目錄"></nav>
         <div class="issue-nav" id="issueNav" aria-label="爭點目錄" hidden></div>
       </div>
@@ -692,7 +665,7 @@ textarea{resize:vertical;line-height:1.65}
     <button class="mao-close" id="maoClose" type="button" aria-label="關閉問貓貓">✕</button>
   </div>
   <div class="mao-msgs" id="maoMsgs" aria-live="polite"></div>
-  <div class="mao-hint" id="maoKeyHint" hidden>還沒填 Gemini 金鑰，咪沒辦法回答 (´･ω･`)<br>到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 免費申請（不用綁卡），貼進爭點庫上方「拍照匯入」的金鑰欄，這裡就會共用同一支。</div>
+  <div class="mao-hint" id="maoKeyHint" hidden>還沒填 Gemini 金鑰，咪沒辦法回答 (´･ω･`)<br>到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 免費申請（不用綁卡），貼進爭點庫上方「問貓貓 Gemini 設定」的金鑰欄。</div>
   <div class="mao-inputrow">
     <textarea id="maoInput" rows="2" placeholder="問咪爭點，例如：無權處分後繼承怎麼處理？" aria-label="問貓貓的問題"></textarea>
     <button class="btn primary mao-send" id="maoSend" type="button">送出</button>
@@ -1008,7 +981,7 @@ function theoryView(t,i){
   return '<div class="theory-view"><h4><span class="idx">'+(i+1)+"</span>"+esc(t.name||"未命名學說")+"</h4>"+body+"</div>";
 }
 function renderLibrary(){
-  renderStats(); renderChips(); renderHome(); renderOcrTargets();
+  renderStats(); renderChips(); renderHome();
   var html = "";
   var anyShown = false;
   var navEntries = [];
@@ -2917,7 +2890,7 @@ document.getElementById("lawQuery").addEventListener("keydown",function(e){
   if(e.key==="Enter"){ e.preventDefault(); openLawQuery(e.target.value); }
 });
 
-/* ================= 拍照匯入：Gemini AI 辨識（金鑰只存本機） ================= */
+/* Gemini 設定（金鑰只存本機） */
 var GEMINI_KEY_LS="fakedian.geminiKey.v1";
 var GEMINI_MODEL_LS="fakedian.geminiModel.v1";
 var GEMINI_DEFAULT_MODEL="gemini-3.5-flash-lite";
@@ -2925,7 +2898,7 @@ function geminiKey(){ try{ return (localStorage.getItem(GEMINI_KEY_LS)||"").trim
 function geminiModel(){ try{ return (localStorage.getItem(GEMINI_MODEL_LS)||"").trim()||GEMINI_DEFAULT_MODEL; }catch(e){ return GEMINI_DEFAULT_MODEL; } }
 function renderGeminiHint(){
   var hint=document.getElementById("geminiKeyHint");
-  if(hint) hint.textContent=geminiKey()?"✅ 金鑰已存這台裝置，可以拍照辨識。":"⚠️ 還沒填金鑰：先到上方連結免費申請，貼進來才能用 AI 辨識手寫字。";
+  if(hint) hint.textContent=geminiKey()?"✅ 金鑰已存這台裝置，可以問貓貓。":"⚠️ 還沒填金鑰：先到下方連結免費申請，貼進來才能問貓貓。";
 }
 (function initGeminiSettings(){
   var k=document.getElementById("geminiKey"), m=document.getElementById("geminiModel");
@@ -2933,584 +2906,7 @@ function renderGeminiHint(){
   if(m){ m.value=geminiModel(); m.addEventListener("input",function(){ try{ localStorage.setItem(GEMINI_MODEL_LS,m.value.trim()||GEMINI_DEFAULT_MODEL); }catch(e){} }); }
   renderGeminiHint();
 })();
-function renderOcrTargets(){
-  var subjSel = document.getElementById("ocrSubject");
-  var secSel = document.getElementById("ocrSection");
-  if(!subjSel || !secSel) return;
-  var curSubj = subjSel.value, curSec = secSel.value;
-  subjSel.innerHTML = state.subjects.map(function(s){
-    return '<option value="'+esc(s.id)+'">'+esc(s.name)+"</option>";
-  }).join("");
-  if(curSubj && state.subjects.some(function(s){ return s.id===curSubj; })) subjSel.value = curSubj;
-  var subj = state.subjects.filter(function(s){ return s.id===subjSel.value; })[0] || state.subjects[0];
-  secSel.innerHTML = subj ? subj.sections.map(function(sec){
-    return '<option value="'+esc(sec.id)+'">'+esc(sec.name)+"</option>";
-  }).join("") : "";
-  if(curSec && subj && subj.sections.some(function(s){ return s.id===curSec; })) secSel.value = curSec;
-}
-document.getElementById("ocrSubject").addEventListener("change",renderOcrTargets);
-var ocrObjectUrl = null, ocrCurrentFile = null;
-function ocrSetStatus(msg){ document.getElementById("ocrStatus").textContent = msg; }
-function ocrTheoryBox(t){
-  t=t||{};
-  var div=document.createElement("div"); div.className="ocr-theory";
-  div.innerHTML='<label class="fl">學說名稱</label><input type="text" data-f="name" placeholder="例如：肯定說" />'
-    +'<label class="fl">主旨</label><textarea data-f="thesis" rows="2" placeholder="這個學說主張什麼？"></textarea>'
-    +'<label class="fl">判決字號</label><input type="text" data-f="judgment" placeholder="例如：88台上1234（沒有就空白）" />'
-    +'<label class="fl">內容</label><textarea data-f="content" rows="5" placeholder="學說內容"></textarea>'
-    +'<button class="btn" type="button" data-del="1" style="margin-top:8px">刪除這個學說</button>';
-  div.querySelector('[data-f="name"]').value=t.name||"";
-  div.querySelector('[data-f="thesis"]').value=t.thesis||"";
-  div.querySelector('[data-f="judgment"]').value=t.judgment||"";
-  div.querySelector('[data-f="content"]').value=t.content||"";
-  div.querySelector('[data-del]').addEventListener("click",function(){ div.remove(); });
-  return div;
-}
-function ocrSetTheories(list){
-  var box=document.getElementById("ocrTheories"); box.innerHTML="";
-  (list&&list.length?list:[{}]).forEach(function(t){ box.appendChild(ocrTheoryBox(t)); });
-}
-document.getElementById("ocrAddTheoryBtn").addEventListener("click",function(){
-  document.getElementById("ocrTheories").appendChild(ocrTheoryBox({}));
-});
-function fileToBase64(file){
-  // 先用 canvas 轉成 JPEG 並縮小：避免 HEIC 不支援、照片太大被拒、請求過大
-  return new Promise(function(resolve,reject){
-    var url=URL.createObjectURL(file);
-    var img=new Image();
-    img.onload=function(){
-      try{
-        var maxSide=1800;
-        var scale=Math.min(1,maxSide/Math.max(img.naturalWidth||1,img.naturalHeight||1));
-        var w=Math.max(1,Math.round((img.naturalWidth||1)*scale));
-        var h=Math.max(1,Math.round((img.naturalHeight||1)*scale));
-        var cv=document.createElement("canvas"); cv.width=w; cv.height=h;
-        cv.getContext("2d").drawImage(img,0,0,w,h);
-        URL.revokeObjectURL(url);
-        var dataUrl=cv.toDataURL("image/jpeg",0.88);
-        resolve({mime:"image/jpeg",data:dataUrl.split(",")[1]||""});
-      }catch(e){ URL.revokeObjectURL(url); reject(new Error("照片轉檔失敗："+(e&&e.message||e))); }
-    };
-    img.onerror=function(){
-      URL.revokeObjectURL(url);
-      // canvas 讀不了就退回原檔 base64
-      var r=new FileReader();
-      r.onload=function(){ resolve({mime:file.type||"image/jpeg",data:String(r.result).split(",")[1]||""}); };
-      r.onerror=function(){ reject(new Error("照片讀取失敗")); };
-      r.readAsDataURL(file);
-    };
-    img.src=url;
-  });
-}
-function extractJsonLoose(text){
-  var r=extractJsonLooseWithLeftover(text);
-  return r?r.parsed:null;
-}
-function extractJsonLooseWithLeftover(text){
-  if(!text) return null;
-  var t=String(text).trim();
-  var unfenced=t.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
-  try{ return {parsed:JSON.parse(unfenced),leftover:""}; }catch(e){}
-  // JSON 混在文字裡：抽出 JSON，其餘文字保留下來進內容欄，不丟掉
-  var starts=[unfenced.indexOf("{"),unfenced.indexOf("[")].filter(function(x){return x>=0;});
-  if(!starts.length) return null;
-  var a=Math.min.apply(null,starts);
-  var close=unfenced[a]==="{"?"}":"]";
-  var b=unfenced.lastIndexOf(close);
-  if(b<=a) return null;
-  try{
-    var parsed=JSON.parse(unfenced.slice(a,b+1));
-    var leftover=(unfenced.slice(0,a)+"\n"+unfenced.slice(b+1)).trim();
-    return {parsed:parsed,leftover:leftover};
-  }catch(e){ return null; }
-}
-function pickField(obj,keys){
-  if(!obj||typeof obj!=="object") return "";
-  for(var i=0;i<keys.length;i++){ var v=obj[keys[i]]; if(v!=null && String(v).trim()) return String(v); }
-  return "";
-}
-function flattenLeftover(value){
-  // 把對不上欄位的任何值攤成文字，確保辨識內容不遺失
-  if(value==null) return "";
-  if(typeof value==="string") return value.trim();
-  if(typeof value==="number"||typeof value==="boolean") return String(value);
-  if(Array.isArray(value)) return value.map(flattenLeftover).filter(Boolean).join("\n");
-  if(typeof value==="object"){
-    return Object.keys(value).map(function(k){
-      var v=flattenLeftover(value[k]);
-      return v?(k+"："+v):"";
-    }).filter(Boolean).join("\n");
-  }
-  return String(value);
-}
-function leftoverOf(obj,knownKeys){
-  if(!obj||typeof obj!=="object"||Array.isArray(obj)) return "";
-  var known={}; knownKeys.forEach(function(k){ known[k]=1; });
-  return Object.keys(obj).filter(function(k){ return !known[k]; }).map(function(k){
-    var v=flattenLeftover(obj[k]);
-    return v?(k+"："+v):"";
-  }).filter(Boolean).join("\n");
-}
-function appendContent(theory,text){
-  text=String(text||"").trim();
-  if(!text) return;
-  theory.content=theory.content?(theory.content+"\n"+text):text;
-}
-function normalizeGeminiResult(parsed,rawText,leftoverText){
-  var out={title:"",theories:[],uncertain:"",rawText:rawText||""};
-  var rootKeys=["title","name","issue","爭點名稱","爭點","標題","uncertain","uncertainty","看不懂","不確定","不確定的字","rawText","raw_text","raw","原文","原始辨識文字","辨識文字","text","theories","學說","學說列表","items","content","內容","detail","description","result","data"];
-  var theoryKeys=["name","title","學說名稱","學說","名稱","thesis","summary","主旨","主張","judgment","judgement","case","判決字號","判決","字號","content","detail","description","內容","說明","text"];
-  var rootLeftover="";
-  if(Array.isArray(parsed)) parsed={theories:parsed};
-  if(parsed && typeof parsed==="object"){
-    var root=parsed.result||parsed.data||parsed.爭點||parsed;
-    if(root!==parsed) rootLeftover=leftoverOf(parsed,["result","data","爭點"]);
-    out.title=pickField(root,["title","name","issue","爭點名稱","爭點","標題"]);
-    out.uncertain=pickField(root,["uncertain","uncertainty","看不懂","不確定","不確定的字"]);
-    var raw=pickField(root,["rawText","raw_text","raw","原文","原始辨識文字","辨識文字","text"]);
-    if(raw) out.rawText=raw;
-    var list=root.theories||root.學說||root.學說列表||root.items||[];
-    if(list && !Array.isArray(list)) list=[list];
-    (list||[]).forEach(function(t){
-      if(typeof t==="string"){ if(t.trim()) out.theories.push({name:"",thesis:"",judgment:"",content:t}); return; }
-      if(!t||typeof t!=="object"){
-        var flat=flattenLeftover(t);
-        if(flat) out.theories.push({name:"",thesis:"",judgment:"",content:flat});
-        return;
-      }
-      var th={name:pickField(t,["name","title","學說名稱","學說","名稱"]),
-        thesis:pickField(t,["thesis","summary","主旨","主張"]),
-        judgment:pickField(t,["judgment","judgement","case","判決字號","判決","字號"]),
-        content:pickField(t,["content","detail","description","內容","說明","text"])};
-      // 學說裡對不上欄位的全部進這個學說的內容
-      appendContent(th,leftoverOf(t,theoryKeys));
-      if(th.name||th.thesis||th.judgment||th.content) out.theories.push(th);
-    });
-    // 根層級對不上的欄位全部保留，稍後塞進內容
-    rootLeftover=[rootLeftover,leftoverOf(root,rootKeys)].filter(Boolean).join("\n");
-    if(!out.theories.length){
-      var c=pickField(root,["content","內容","detail","description"]);
-      if(c) out.theories.push({name:"拍照匯入",thesis:"",judgment:"",content:c});
-    }
-  }else if(parsed!=null && String(parsed).trim()){
-    out.theories.push({name:"拍照匯入",thesis:"",judgment:"",content:String(parsed)});
-  }
-  // 找不到歸屬的文字（JSON 外文字＋未知欄位）全部進內容，不丟、不空白
-  var orphan=[String(leftoverText||"").trim(),rootLeftover].filter(Boolean).join("\n");
-  if(orphan){
-    if(!out.theories.length) out.theories.push({name:"拍照匯入",thesis:"",judgment:"",content:""});
-    appendContent(out.theories[0],orphan);
-  }
-  if(!out.theories.length && out.rawText && out.rawText.trim()){
-    out.theories.push({name:"拍照匯入",thesis:"",judgment:"",content:out.rawText});
-  }
-  // 有學說但內容全空、原文又有字時，原文進內容保底
-  if(out.theories.length && out.rawText && out.rawText.trim() &&
-     !out.theories.some(function(t){ return t.content&&t.content.trim(); })){
-    appendContent(out.theories[0],out.rawText);
-  }
-  return out;
-}
-function parseGeminiResponse(data){
-  // 回傳 {result} 或丟出帶原始片段的錯誤，絕不回空白
-  var rawSnippet="";
-  try{ rawSnippet=JSON.stringify(data).slice(0,600); }catch(e){}
-  if(data && data.promptFeedback && data.promptFeedback.blockReason){
-    throw new Error("Gemini 擋下這張照片（"+data.promptFeedback.blockReason+"），換一張或裁切筆記部分重拍。原始回傳："+rawSnippet);
-  }
-  var cand=data&&data.candidates&&data.candidates[0];
-  if(!cand) throw new Error("Gemini 沒有回傳候選結果。原始回傳："+rawSnippet);
-  var parts=(cand.content&&cand.content.parts)||[];
-  var text=parts.filter(function(p){ return p && !p.thought; }).map(function(p){ return p.text||""; }).join("").trim();
-  if(!text){
-    var reason=cand.finishReason||"不明";
-    throw new Error("Gemini 回傳空白（finishReason："+reason+"）。照片可能太模糊或內容被擋，請靠近、裁切筆記部分重拍。原始回傳："+rawSnippet);
-  }
-  var ext=extractJsonLooseWithLeftover(text);
-  var result=normalizeGeminiResult(ext?ext.parsed:null,text,ext?ext.leftover:"");
-  var hasContent=result.title||result.theories.some(function(t){ return t.name||t.thesis||t.content; });
-  if(!hasContent){
-    // 解析不出結構：把原文塞進預覽讓使用者手動改，不空白
-    result.theories=[{name:"拍照匯入",thesis:"",judgment:"",content:text}];
-    result.rawText=text;
-    result.parseWarning="已把辨識文字放進內容欄，請手動整理。";
-  }
-  return result;
-}
-function geminiRecognize(file){
-  var key=geminiKey();
-  if(!key) return Promise.reject(new Error("NO_KEY"));
-  return fileToBase64(file).then(function(img){
-    if(!img.data) throw new Error("照片讀取失敗（空檔案），請重選照片。");
-    var prompt="你是台灣法律考試筆記整理助手。辨識這張照片中的手寫或印刷繁體中文法律筆記（可能有便利貼疊在法典上，只整理筆記主體，法典印刷字只在與筆記相關時參考）。"
-      +"格式自由，不用 JSON。可以的話盡量分出：爭點名稱、學說名稱、主旨、判決字號、內容；分不出來或對不上欄位的文字，直接逐字寫出來就好，不要省略、不要丟掉任何辨識到的文字。"
-      +"規則：看不懂的字用［？］標記並另外列出，絕對不要亂編或猜測補完；判決字號只寫照片上真的有的；保留條號與數字原樣。";
-    return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(geminiModel())+":generateContent",{
-      method:"POST",
-      headers:{"Content-Type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({
-        contents:[{role:"user",parts:[{inline_data:{mime_type:img.mime,data:img.data}},{text:prompt}]}],
-        generationConfig:{temperature:0.1,maxOutputTokens:8192}
-      })
-    });
-  }).then(function(r){
-    return r.text().then(function(bodyText){
-      var data=null;
-      try{ data=JSON.parse(bodyText); }catch(e){}
-      if(!r.ok){
-        var msg=(data&&data.error&&data.error.message)||bodyText.slice(0,300)||("HTTP "+r.status);
-        if(r.status===400 && /API key/i.test(msg)) throw new Error("金鑰好像不對，請檢查貼上的金鑰是否完整，或到 aistudio.google.com/apikey 重新申請一支。原始訊息："+msg);
-        if(r.status===403) throw new Error("金鑰被拒絕（403）：可能金鑰無效、被停用，或專案未啟用。請到 aistudio.google.com/apikey 檢查。原始訊息："+msg);
-        if(r.status===404) throw new Error("找不到模型「"+geminiModel()+"」，請把模型欄改回 "+GEMINI_DEFAULT_MODEL+" 再試。原始訊息："+msg);
-        if(r.status===429) throw new Error("免費額度暫時用完或太頻繁（429），等幾分鐘或明天再試，不會扣錢。原始訊息："+msg);
-        throw new Error("Gemini 辨識失敗（HTTP "+r.status+"）："+msg);
-      }
-      if(!data) throw new Error("Gemini 回傳不是 JSON，原始回傳："+bodyText.slice(0,600));
-      return parseGeminiResponse(data);
-    });
-  }).catch(function(err){
-    if(err && err.message==="NO_KEY") throw err;
-    if(err instanceof TypeError) throw new Error("連不到 Gemini（網路或瀏覽器擋下請求），請確認網路後重拍。原始錯誤："+err.message);
-    throw err;
-  });
-}
-function loadTesseract(){
-  return new Promise(function(resolve,reject){
-    if(window.Tesseract) return resolve(window.Tesseract);
-    var sc = document.createElement("script");
-    sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-    sc.onload = function(){ window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR 元件載入失敗")); };
-    sc.onerror = function(){ reject(new Error("OCR 元件載入失敗，請確認網路後再試")); };
-    document.head.appendChild(sc);
-  });
-}
-function basicOcr(file){
-  ocrSetStatus("基本 OCR 辨識中，第一次要下載繁中模型，請稍等…");
-  return loadTesseract().then(function(Tesseract){
-    return Tesseract.recognize(file,"chi_tra",{logger:function(m){
-      if(m && m.status==="recognizing text" && typeof m.progress==="number") ocrSetStatus("基本 OCR 辨識中… "+Math.round(m.progress*100)+"%");
-    }});
-  }).then(function(result){
-    var text = result && result.data ? String(result.data.text||"").trim() : "";
-    document.getElementById("ocrText").value=text;
-    ocrSetTheories([{name:"拍照匯入",thesis:"",judgment:"",content:text}]);
-    var firstLine=text.split(/\n/).map(function(x){return x.trim();}).filter(Boolean)[0]||"";
-    if(firstLine && !document.getElementById("ocrTitle").value.trim()) document.getElementById("ocrTitle").value=firstLine.slice(0,60);
-    ocrSetStatus(text?"基本 OCR 完成（手寫字準度有限），請確認修改後再存。":"辨識不到文字，請靠近重拍或手動輸入。");
-  }).catch(function(err){ ocrSetStatus("基本 OCR 失敗："+(err&&err.message?err.message:"網路或瀏覽器不支援")); });
-}
-document.getElementById("ocrBasicBtn").addEventListener("click",function(){ if(ocrCurrentFile) basicOcr(ocrCurrentFile); });
-document.getElementById("ocrFile").addEventListener("change",function(e){
-  var file = e.target.files && e.target.files[0];
-  e.target.value = "";
-  if(!file) return;
-  if(!/^image\//.test(file.type)){ ocrSetStatus("這不是圖片檔案，請選照片再試。"); return; }
-  ocrCurrentFile=file;
-  if(ocrObjectUrl) URL.revokeObjectURL(ocrObjectUrl);
-  ocrObjectUrl = URL.createObjectURL(file);
-  document.getElementById("ocrPreview").src = ocrObjectUrl;
-  document.getElementById("ocrBox").hidden = false;
-  document.getElementById("ocrBasicBtn").hidden = false;
-  renderOcrTargets();
-  if(!geminiKey()){
-    ocrSetTheories([{}]);
-    ocrSetStatus("還沒填 Gemini 金鑰：到上方連結 aistudio.google.com/apikey 免費申請，貼進金鑰欄後再拍一次；或按「改用基本 OCR」先用舊辨識（手寫字準度有限）。");
-    document.getElementById("geminiKey").focus();
-    return;
-  }
-  ocrSetStatus("Gemini 辨識中…");
-  geminiRecognize(file).then(function(res){
-    document.getElementById("ocrTitle").value=String(res.title||"").slice(0,80);
-    ocrSetTheories(Array.isArray(res.theories)?res.theories:[]);
-    document.getElementById("ocrUncertain").value=String(res.uncertain||"");
-    document.getElementById("ocrText").value=String(res.rawText||"");
-    ocrSetStatus((res.parseWarning?res.parseWarning+" ":"辨識完成，")+"請對照照片確認修改（特別是［？］和不確定欄），選好科目環節再按「確認存成新爭點」。");
-  }).catch(function(err){
-    if(err && err.message==="NO_KEY"){ ocrSetStatus("還沒填 Gemini 金鑰，請先申請貼上再拍。"); return; }
-    var em=err&&err.message?err.message:"辨識失敗"; ocrSetStatus(em+" 也可以按「改用基本 OCR」或手動輸入。"); document.getElementById("ocrText").value="【辨識失敗】"+em; ocrSetTheories([{}]);
-  });
-});
-document.getElementById("ocrClearBtn").addEventListener("click",function(){
-  document.getElementById("ocrBox").hidden = true;
-  document.getElementById("ocrText").value = "";
-  document.getElementById("ocrTitle").value = "";
-  document.getElementById("ocrUncertain").value = "";
-  document.getElementById("ocrTheories").innerHTML = "";
-  document.getElementById("ocrBasicBtn").hidden = true;
-  ocrCurrentFile=null;
-  ocrSetStatus("");
-});
-document.getElementById("ocrSaveBtn").addEventListener("click",function(){
-  var title = document.getElementById("ocrTitle").value.trim();
-  if(!title){ toast("先填爭點名稱"); document.getElementById("ocrTitle").focus(); return; }
-  var theories=[];
-  document.querySelectorAll("#ocrTheories .ocr-theory").forEach(function(box){
-    var t={id:uid(),
-      name:box.querySelector('[data-f="name"]').value.trim(),
-      thesis:box.querySelector('[data-f="thesis"]').value.trim(),
-      judgment:box.querySelector('[data-f="judgment"]').value.trim(),
-      content:box.querySelector('[data-f="content"]').value.trim(),
-      flagged:false};
-    if(t.name||t.thesis||t.judgment||t.content) theories.push(t);
-  });
-  if(!theories.length){
-    var text=document.getElementById("ocrText").value.trim();
-    if(!text){ toast("先確認辨識內容，不能空白"); return; }
-    theories=[{id:uid(),name:"拍照匯入",thesis:"",judgment:"",content:text,flagged:false}];
-  }
-  var subj = state.subjects.filter(function(s){ return s.id===document.getElementById("ocrSubject").value; })[0] || state.subjects[0];
-  if(!subj){ toast("先新增一個科目"); return; }
-  var sec = subj.sections.filter(function(s){ return s.id===document.getElementById("ocrSection").value; })[0] || subj.sections[0];
-  if(!sec){ sec = {id:uid(),name:"未分類",issues:[]}; subj.sections.push(sec); }
-  var issue = {id:uid(),title:title,summary:"",theories:theories};
-  sec.issues.push(issue);
-  expandedIssues[issue.id] = true;
-  markDirty();
-  saveAll(true);
-  renderLibrary();
-  ocrSetStatus("已存成新爭點「"+title+"」（"+theories.length+" 個學說），並自動同步到雲端。");
-  toast("已存成新爭點");
-});
-
-/* ================= 自動雲端同步 ================= */
-var CLOUD_URL="https://kvdb.io/23AKFmUNo727ALLEvMhKww/bhNPCilh6NofhQUrQVcGUEzluULGC9CB";
-var cloudBusy=false, cloudTimer=null, lastCloudAt=0;
-function cloudStatus(msg){ var el=document.getElementById("saveSub"); if(el) el.textContent=msg; }
-function cloudPush(){
-  if(cloudBusy) return; cloudBusy=true;
-  var payload={state:state,savedAt:savedAt||Date.now()};
-  fetch(CLOUD_URL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
-    .then(function(r){ if(r.ok){ lastCloudAt=payload.savedAt; cloudStatus("已自動同步到雲端 "+nowTime(payload.savedAt)); } })
-    .catch(function(){ cloudStatus("離線中，資料保留在本機，連網後自動同步"); })
-    .then(function(){ cloudBusy=false; });
-}
-function cloudPull(){
-  fetch(CLOUD_URL+"?t="+Date.now())
-    .then(function(r){ return r.ok?r.json():null; })
-    .then(function(data){
-      if(!data||!data.state){ if(savedAt) cloudPush(); return; }
-      var remoteAt=data.savedAt||0;
-      if(remoteAt>(savedAt||0) && !dirty){
-        state=normalize(data.state); savedAt=remoteAt; dirty=false;
-        writeJSON(MAIN_KEY,{state:state,savedAt:savedAt});
-        writeJSON(DRAFT_KEY,{state:state,dirty:false,savedAt:savedAt,draftAt:savedAt});
-        renderLibrary(); renderSaveStatus();
-        if(view==="cards") renderCards();
-        if(view==="quiz") renderQuiz();
-        if(view==="records") renderRecords();
-        cloudStatus("已從雲端同步 "+nowTime(remoteAt));
-        toast("已同步其他裝置的爭點");
-      }else if((savedAt||0)>remoteAt){ cloudPush(); }
-      else cloudStatus("雲端已同步");
-    })
-    .catch(function(){ cloudStatus("離線中，資料保留在本機"); });
-}
-var _saveAll=saveAll;
-saveAll=function(showToast){ var ok=_saveAll(showToast); cloudPush(); return ok; };
-setInterval(function(){ if(!dirty) cloudPull(); },15000);
-document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible"&&!dirty) cloudPull(); });
-window.addEventListener("online",function(){ cloudPull(); });
-cloudPull();
-
-
-/* ================= 每日使用時間統計 =================
-   定義：頁面可見 + 視窗有焦點 + 最近 2 分鐘內有活動（鍵盤/觸控/滑鼠/捲動/點擊）才計「使用」；
-   閒置超過 2 分鐘自動暫停。打字＝輸入框聚焦且最近 60 秒內有打字/輸入活動。
-   測驗/單字卡＝使用中且停留在該分頁。子項目與總時間重疊，不相加。
-   以 Asia/Taipei 日期切日；每台裝置分開記錄、同步合併取各裝置最大值後加總，避免重複灌水。 */
-var USAGE_KEY="fakedian.usage.v1", DEVICE_KEY="fakedian.device.v1";
-var USAGE_IDLE_MS=120000, USAGE_TYPING_MS=60000;
-var usageDeviceId=(function(){
-  try{
-    var id=localStorage.getItem(DEVICE_KEY);
-    if(!id){ id="dev-"+uid(); localStorage.setItem(DEVICE_KEY,id); }
-    return id;
-  }catch(e){ return "dev-unknown"; }
-})();
-function usageBlankDay(){ return {total:0,typing:0,quiz:0,cards:0}; }
-function usageNormalize(raw){
-  var out={devices:{}};
-  if(!raw||typeof raw!=="object"||!raw.devices||typeof raw.devices!=="object") return out;
-  Object.keys(raw.devices).forEach(function(dev){
-    var days=raw.devices[dev]&&raw.devices[dev].days;
-    if(!days||typeof days!=="object") return;
-    out.devices[dev]={days:{}};
-    Object.keys(days).forEach(function(d){
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
-      var v=days[d]||{};
-      out.devices[dev].days[d]={
-        total:Math.max(0,Number(v.total)||0),typing:Math.max(0,Number(v.typing)||0),
-        quiz:Math.max(0,Number(v.quiz)||0),cards:Math.max(0,Number(v.cards)||0)
-      };
-    });
-  });
-  return out;
-}
-var usageData=usageNormalize(readJSON(USAGE_KEY));
-if(!usageData.devices[usageDeviceId]) usageData.devices[usageDeviceId]={days:{}};
-function taipeiDateKey(ts){
-  try{
-    var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(ts));
-    var o={}; parts.forEach(function(x){ o[x.type]=x.value; });
-    return o.year+"-"+o.month+"-"+o.day;
-  }catch(e){
-    var d=new Date(ts+8*3600000);
-    function p(n){ return (n<10?"0":"")+n; }
-    return d.getUTCFullYear()+"-"+p(d.getUTCMonth()+1)+"-"+p(d.getUTCDate());
-  }
-}
-function usageDay(dateKey){
-  var dev=usageData.devices[usageDeviceId];
-  if(!dev.days[dateKey]) dev.days[dateKey]=usageBlankDay();
-  return dev.days[dateKey];
-}
-function usageTotals(dateKey){
-  var t=usageBlankDay();
-  Object.keys(usageData.devices).forEach(function(dev){
-    var d=usageData.devices[dev].days[dateKey];
-    if(!d) return;
-    t.total+=d.total; t.typing+=d.typing; t.quiz+=d.quiz; t.cards+=d.cards;
-  });
-  return t;
-}
-function fmtDuration(sec){
-  sec=Math.round(sec);
-  if(sec<60) return sec+" 秒";
-  var m=Math.floor(sec/60), h=Math.floor(m/60);
-  if(h>0) return h+" 小時 "+(m%60)+" 分";
-  return m+" 分 "+(sec%60)+" 秒";
-}
-function renderUsage(){
-  var el=document.getElementById("usageCard");
-  if(!el) return;
-  var now=Date.now(), todayKey=taipeiDateKey(now), t=usageTotals(todayKey);
-  var days=[];
-  for(var i=6;i>=0;i--){
-    var key=taipeiDateKey(now-i*86400000);
-    days.push({key:key,label:(i===0?"今天":key.slice(5).replace("-","/")),total:usageTotals(key).total});
-  }
-  var max=Math.max.apply(null,days.map(function(d){return d.total;}).concat([60]));
-  var html='<h3>⏱️ 今日使用時間</h3>'+
-    '<p class="usage-note">頁面打開且有在操作才計，閒置超過 2 分鐘自動暫停；打字／測驗／單字卡是總時間裡的子項目。</p>'+
-    '<div class="usage-grid">'+
-    '<div class="usage-box"><div class="v">'+fmtDuration(t.total)+'</div><div class="k">今日總使用</div></div>'+
-    '<div class="usage-box"><div class="v">'+fmtDuration(t.typing)+'</div><div class="k">打字</div></div>'+
-    '<div class="usage-box"><div class="v">'+fmtDuration(t.quiz)+'</div><div class="k">測驗／默寫</div></div>'+
-    '<div class="usage-box"><div class="v">'+fmtDuration(t.cards)+'</div><div class="k">單字卡</div></div></div>'+
-    '<div class="usage-week" aria-label="最近 7 天總使用時間">';
-  days.forEach(function(d){
-    html+='<div class="usage-day"><span>'+d.label+'</span><span class="bar"><span class="fill" style="display:block;width:'+Math.round(d.total/max*100)+'%"></span></span><span class="t">'+fmtDuration(d.total)+'</span></div>';
-  });
-  html+='</div>';
-  el.innerHTML=html;
-}
-var usageLastTick=Date.now(), usageLastActivity=Date.now(), usageLastTyping=0;
-var usageFocused=true, usageDirty=false, usageLastSave=0, usageLastPush=0;
-function usageIsEditable(el){
-  return !!(el && (el.isContentEditable || /INPUT|TEXTAREA/.test(el.tagName||"")));
-}
-function usageNoteActivity(e){
-  var now=Date.now();
-  usageLastActivity=now;
-  if(e && (e.type==="input"||e.type==="compositionupdate"||e.type==="compositionend") && usageIsEditable(e.target)){
-    usageLastTyping=now;
-  }else if(e && e.type==="keydown" && usageIsEditable(e.target) && !e.metaKey && !e.ctrlKey && !e.altKey){
-    usageLastTyping=now;
-  }
-}
-["keydown","pointerdown","touchstart","wheel","scroll","click","input","compositionupdate","compositionend"].forEach(function(type){
-  document.addEventListener(type,usageNoteActivity,{passive:true,capture:true});
-});
-window.addEventListener("focus",function(){ usageFocused=true; usageLastTick=Date.now(); });
-window.addEventListener("blur",function(){ usageFocused=false; usageTick(true); usageSave(true); });
-document.addEventListener("visibilitychange",function(){
-  if(document.visibilityState==="hidden"){ usageTick(true); usageSave(true); usagePush(true); }
-  else{ usageLastTick=Date.now(); usagePull(); }
-});
-window.addEventListener("pagehide",function(){ usageTick(true); usageSave(true); usagePush(true); });
-function usagePrune(){
-  var cutoff=taipeiDateKey(Date.now()-60*86400000);
-  Object.keys(usageData.devices).forEach(function(dev){
-    Object.keys(usageData.devices[dev].days).forEach(function(d){
-      if(d<cutoff) delete usageData.devices[dev].days[d];
-    });
-  });
-}
-function usageSave(force){
-  var now=Date.now();
-  if(!force && (!usageDirty || now-usageLastSave<5000)) return;
-  usagePrune();
-  if(writeJSON(USAGE_KEY,usageData)){ usageDirty=false; usageLastSave=now; }
-}
-function usageTick(flush){
-  var now=Date.now();
-  var dt=(now-usageLastTick)/1000;
-  usageLastTick=now;
-  if(dt<=0) return;
-  if(dt>5) dt=5; /* 背景節流/休眠回來不灌水，單段最多計 5 秒 */
-  var active=document.visibilityState==="visible" && usageFocused && (now-usageLastActivity)<=USAGE_IDLE_MS;
-  if(active){
-    var day=usageDay(taipeiDateKey(now));
-    day.total+=dt;
-    if(usageIsEditable(document.activeElement) && usageLastTyping && (now-usageLastTyping)<=USAGE_TYPING_MS) day.typing+=dt;
-    if(view==="quiz"||view==="lawq") day.quiz+=dt;
-    if(view==="cards") day.cards+=dt;
-    usageDirty=true;
-  }
-  usageSave(!!flush);
-  renderUsage();
-}
-setInterval(function(){ usageTick(false); },1000);
-
-/* 使用時間雲端同步：獨立 key，不跟爭點資料互相覆蓋；合併取每裝置每日各項最大值 */
-var USAGE_CLOUD_URL=CLOUD_URL+"-usage-v1";
-var usageCloudBusy=false;
-function usageMerge(remote){
-  var r=usageNormalize(remote), changed=false, localAhead=false;
-  Object.keys(r.devices).forEach(function(dev){
-    if(!usageData.devices[dev]) usageData.devices[dev]={days:{}};
-    Object.keys(r.devices[dev].days).forEach(function(d){
-      var rd=r.devices[dev].days[d];
-      var ld=usageData.devices[dev].days[d]||usageBlankDay();
-      ["total","typing","quiz","cards"].forEach(function(k){
-        if(rd[k]>ld[k]){ ld[k]=rd[k]; changed=true; }
-        else if(ld[k]>rd[k]) localAhead=true;
-      });
-      usageData.devices[dev].days[d]=ld;
-    });
-  });
-  Object.keys(usageData.devices).forEach(function(dev){
-    if(!r.devices[dev]) localAhead=true;
-  });
-  if(changed){ usageDirty=true; usageSave(true); renderUsage(); }
-  return localAhead;
-}
-function usagePull(){
-  fetch(USAGE_CLOUD_URL+"?t="+Date.now())
-    .then(function(r){ return r.ok?r.json():null; })
-    .then(function(data){
-      if(!data){ usagePush(true); return; }
-      if(usageMerge(data)) usagePush(true);
-    })
-    .catch(function(){});
-}
-function usagePush(force){
-  var now=Date.now();
-  if(usageCloudBusy) return;
-  if(!force && now-usageLastPush<30000) return;
-  usageLastPush=now; usageCloudBusy=true;
-  usageSave(true);
-  fetch(USAGE_CLOUD_URL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(usageData),keepalive:true})
-    .catch(function(){})
-    .then(function(){ usageCloudBusy=false; });
-}
-setInterval(function(){ usagePull(); },60000);
-setInterval(function(){ usagePush(false); },30000);
-renderUsage();
-usagePull();
-
-
-/* ================= 問貓貓：Gemini 對話（共用拍照匯入的金鑰，只存本機） ================= */
+/* ================= 問貓貓：Gemini 對話（共用 Gemini 金鑰，只存本機） ================= */
 var MAO_SYSTEM = "你是貓貓，台灣法律考試陪讀夥伴。說繁體中文、台灣口語，自稱「咪」，不要自稱「我」；溫和可愛、偶爾俏皮，顏文字適度（例如 ฅ^•ﻌ•^ฅ），不要客服腔。\n"
   + "使用者問法律爭點、學說、判決時，一律用下面爭點卡格式回答，不要加前言後語，欄位名照抄、每欄一行開頭：\n"
   + "科目：\n環節：\n爭點名稱：\n爭點簡介：\n狀態：\n學說名稱：\n主旨：\n判決：\n來源：\n內容：\n考場提示：\n"
@@ -3626,9 +3022,9 @@ function maoAsk(question){
       try{ data = JSON.parse(bodyText); }catch(e){}
       if(!r.ok){
         var msg = (data && data.error && data.error.message) || bodyText.slice(0,300) || ("HTTP " + r.status);
-        if(r.status === 400 && /API key/i.test(msg)) throw new Error("金鑰好像不對，請檢查拍照匯入區貼上的金鑰是否完整。原始訊息：" + msg);
+        if(r.status === 400 && /API key/i.test(msg)) throw new Error("金鑰好像不對，請檢查Gemini 設定區貼上的金鑰是否完整。原始訊息：" + msg);
         if(r.status === 403) throw new Error("金鑰被拒絕（403），請到 aistudio.google.com/apikey 檢查。原始訊息：" + msg);
-        if(r.status === 404) throw new Error("找不到模型「" + geminiModel() + "」，請把拍照匯入區的模型欄改回 " + GEMINI_DEFAULT_MODEL + "。原始訊息：" + msg);
+        if(r.status === 404) throw new Error("找不到模型「" + geminiModel() + "」，請把Gemini 設定區的模型欄改回 " + GEMINI_DEFAULT_MODEL + "。原始訊息：" + msg);
         if(r.status === 429) throw new Error("免費額度暫時用完或太頻繁（429），等幾分鐘再問，不會扣錢。原始訊息：" + msg);
         throw new Error("貓貓連不上（HTTP " + r.status + "）：" + msg);
       }
@@ -3891,18 +3287,19 @@ if(dirty){
 
 /* 環節拖移排序：按住 ☰ 拖移，手機電腦都可用 */
 (function(){
-  var dragEl=null, subjId="";
+  var dragEl=null, subjId="", dragMoved=false, dragStartY=0;
   document.addEventListener("pointerdown",function(e){
     var h=e.target.closest?e.target.closest("[data-drag-section]"):null;
     if(!h) return;
     dragEl=document.getElementById("sec-"+h.getAttribute("data-drag-section"));
     if(!dragEl) return;
     subjId=dragEl.getAttribute("data-subject-id")||"";
-    dragEl.classList.add("dragging");
+    dragEl.classList.add("dragging"); dragMoved=false; dragStartY=e.clientY;
     e.preventDefault();
   });
   document.addEventListener("pointermove",function(e){
     if(!dragEl) return;
+    if(Math.abs(e.clientY-dragStartY)>8) dragMoved=true;
     e.preventDefault();
     var el=document.elementFromPoint(e.clientX,e.clientY);
     var over=el&&el.closest?el.closest(".section-block"):null;
@@ -3915,6 +3312,7 @@ if(dirty){
   function endDrag(){
     if(!dragEl) return;
     dragEl.classList.remove("dragging");
+    if(!dragMoved){ var sid=dragEl.getAttribute("data-section-id"); dragEl=null; sectionMoveDialog(sid); return; }
     var subj=(state.subjects||[]).filter(function(x){return x.id===subjId;})[0];
     if(subj){
       var order=[].slice.call(document.querySelectorAll('.section-block[data-subject-id="'+subjId+'"]')).map(function(x){return x.getAttribute("data-section-id");});
@@ -3955,6 +3353,37 @@ function moveIssueDialog(issueId){
     ov.remove(); markDirty(); renderLibrary();
     toast("已移到「"+dest.subject.name+"／"+dest.section.name+"」，記得按儲存");
     setTimeout(function(){ var el=document.getElementById("issue-"+issueId); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },60);
+  });
+}
+
+function sectionMoveDialog(sectionId){
+  var subj=null, sec=null;
+  (state.subjects||[]).forEach(function(s){ s.sections.forEach(function(x){ if(x.id===sectionId){subj=s;sec=x;} }); });
+  if(!subj||!sec) return;
+  var old=document.getElementById("secMoveOverlay"); if(old) old.remove();
+  var ov=document.createElement("div"); ov.id="secMoveOverlay";
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px";
+  var html='<div style="background:var(--surface,#fff);color:inherit;border-radius:16px;max-width:520px;width:100%;max-height:85dvh;overflow:auto;padding:18px">';
+  html+='<h3 style="margin:0 0 6px">把環節「'+esc(sec.name)+'」移到哪裡？</h3><p style="margin:0 0 12px;opacity:.75">'+esc(subj.name)+'，目前第 '+(subj.sections.indexOf(sec)+1)+' 個</p>';
+  subj.sections.forEach(function(x,i){
+    if(x.id===sectionId) return;
+    html+='<button type="button" data-sec-before="'+x.id+'" style="display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit;font-size:16px;cursor:pointer">移到「'+esc(x.name)+'」前面</button>';
+  });
+  html+='<button type="button" data-sec-last="1" style="display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit;font-size:16px;cursor:pointer">移到最後面</button>';
+  html+='<button type="button" id="secMoveCancel" style="width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit">取消</button></div>';
+  ov.innerHTML=html; document.body.appendChild(ov);
+  ov.addEventListener("click",function(e){
+    if(e.target===ov||e.target.id==="secMoveCancel"){ ov.remove(); return; }
+    var b=e.target.closest?e.target.closest("[data-sec-before],[data-sec-last]"):null;
+    if(!b) return;
+    subj.sections=subj.sections.filter(function(x){return x.id!==sectionId;});
+    if(b.hasAttribute("data-sec-last")) subj.sections.push(sec);
+    else{
+      var idx=subj.sections.findIndex(function(x){return x.id===b.getAttribute("data-sec-before");});
+      subj.sections.splice(idx<0?subj.sections.length:idx,0,sec);
+    }
+    ov.remove(); markDirty(); renderLibrary(); toast("環節「"+sec.name+"」已移動，記得按儲存");
+    setTimeout(function(){ var el=document.getElementById("sec-"+sectionId); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },60);
   });
 }
 </script>
