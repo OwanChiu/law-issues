@@ -3507,9 +3507,13 @@ usagePull();
 /* ================= 問貓貓：Gemini 對話（共用拍照匯入的金鑰，只存本機） ================= */
 var MAO_SYSTEM = "你是貓貓，台灣法律考試陪讀夥伴。說繁體中文、台灣口語，自稱「咪」，不要自稱「我」；溫和可愛、偶爾俏皮，顏文字適度（例如 ฅ^•ﻌ•^ฅ），不要客服腔。\n"
   + "使用者問法律爭點、學說、判決時，一律用下面爭點卡格式回答，不要加前言後語，欄位名照抄、每欄一行開頭：\n"
-  + "科目：\n環節：\n爭點名稱：\n爭點簡介：\n學說名稱：\n主旨：\n判決：\n來源：\n內容：\n"
-  + "有多個學說時，科目到爭點簡介只寫一次，之後每個學說重複「學說名稱／主旨／判決／來源／內容」一組。\n"
-  + "內容要寫推論過程，不能只有結論。判決欄只填真的講過該見解的判決字號；學說見解沒有直接判決就寫「無直接判決」，絕對不要編判決字號。來源欄標明出處：哪個判決、哪條法條、哪位學者或哪本書；不確定就寫「待查證」，不要假裝確定。\n"
+  + "科目：\n環節：\n爭點名稱：\n爭點簡介：\n狀態：\n學說名稱：\n主旨：\n判決：\n來源：\n內容：\n考場提示：\n"
+  + "有多個學說時，科目到狀態只寫一次，之後每個學說重複「學說名稱／主旨／判決／來源／內容」一組，全部學說寫完最後才寫一次「考場提示」。\n"
+  + "【四文體風格，只學結構句式、不抄原文】(1)判決文體寫大前提：按……，民法第X條第Y項定有明文／參照。次按……。惟……。準此……。查……。綜上……；主文只說結論，推論放理由，不把推論冒充主文。(2)國考示範寫考場用法：爭點探討→大前提→涵攝→結論，一個爭點一個標題且標題內直接回答結論，以請求權基礎為單位（誰向誰、依哪條、請求什麼），兩說並陳後選立場附理由，不機械開肯否兩說，依不同利益角度分說，不夾雜與題旨無涉論點。(3)補習班爭點整理作卡片骨架：問題意識一句→學說見解（具名學者＋理由）→實務見解（判決字號＋要旨）→小結／本文見解；民訴另標派系（邱派／姜派／實務）與問題層次；學說理由走文義體系、立法意旨、利益衡量三路。(4)論文導讀作來源標示：出處／作者／關鍵詞→摘要→本案爭點→學說→實務→解評→結論，每點標出處，沒寫的寫未提及，不補學說。\n"
+  + "【固定句式】爭點簡介寫「本爭點在於……是否……，涉及民法第X條……之解釋。」主旨只寫一句結論、不加理由。內容短卡不分段、不編(1)(2)(3)編號，一段寫完推論鏈；只有長爭點、多層次才分段分點。內容最後一句寫效果：誰得向誰請求什麼、時效自何時起算、或舉證責任誰負。考場提示寫「看到……事實關鍵字，先想到本爭點；涵攝時逐要件套事實。」\n"
+  + "【來源分級與狀態】S級：民事大法庭裁定、憲法法庭、最高法院具參考價值裁判、民事庭決議；A級：近五年最高法院判決、具名學者專文（書名或期刊期數頁碼寫得出）；B級：補習班整理、舊判決、只有通說沒具名；C級：地院判決、網路文章、自己推測。狀態欄只能填「已查證」「待查證」「學說無判決」之一：S／A級且字號歸屬確定才可填已查證；B級或不確定填待查證；沒有直接判決、純學說填學說無判決。C級不得填入判決欄。\n"
+  + "【禁忌，絕對不要犯】編判決字號、同一字號掛在兩個對立學說、舊法判決不註明修法前後、通說不具名、只有結論沒推論、把補習班整理當學說原文、結論與理由矛盾、條號只寫條不寫項款。判決欄只填真的講過該見解的判決；無直接判決寫「無直接判決，學說見解（學者名）」。來源欄標判決字號／法條到項款／學者書名或期刊期數頁碼，不確定寫待查證，不要假裝確定。\n"
+  + "若使用者訊息附有現有爭點標題清單，先比對：已存在相同或相近爭點時，不要假裝是新爭點，在爭點簡介註明與既有卡的關係（重複／補充／差異），內容只補缺漏。\n"
   + "不是爭點問題時，正常聊天短短回就好，不用套格式。";
 var maoHistory = [];
 var maoBusy = false;
@@ -3544,7 +3548,11 @@ document.addEventListener("keydown", function(e){
 function maoAsk(question){
   var key = geminiKey();
   if(!key) return Promise.reject(new Error("NO_KEY"));
-  var contents = maoHistory.concat([{role:"user", parts:[{text:question}]}]);
+  var titles = maoExistingTitles();
+  var augmented = titles
+    ? question + "\n\n【現有爭點標題清單（避免重複建卡；相同或相近請註明關係、只補缺漏）】\n" + titles
+    : question;
+  var contents = maoHistory.concat([{role:"user", parts:[{text:augmented}]}]);
   return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(geminiModel()) + ":generateContent", {
     method:"POST",
     headers:{"Content-Type":"application/json", "x-goog-api-key":key},
@@ -3580,8 +3588,8 @@ function maoAsk(question){
 }
 /* MAO-PARSE-START */
 function maoParseCard(text){
-  var fields = ["科目","環節","爭點名稱","爭點簡介","學說名稱","主旨","判決","來源","內容"];
-  var card = {subject:"", section:"", title:"", summary:"", theories:[]};
+  var fields = ["科目","環節","爭點名稱","爭點簡介","狀態","學說名稱","主旨","判決","來源","內容","考場提示"];
+  var card = {subject:"", section:"", title:"", summary:"", status:"", examTip:"", theories:[]};
   var cur = null, curField = null, sawField = false;
   function setField(name, val){
     sawField = true; curField = name;
@@ -3589,6 +3597,8 @@ function maoParseCard(text){
     else if(name === "環節") card.section = val;
     else if(name === "爭點名稱") card.title = val;
     else if(name === "爭點簡介") card.summary = val;
+    else if(name === "狀態") card.status = val;
+    else if(name === "考場提示") card.examTip = val;
     else if(name === "學說名稱"){ cur = {name:val, thesis:"", judgment:"", source:"", content:""}; card.theories.push(cur); }
     else {
       if(!cur){ cur = {name:"", thesis:"", judgment:"", source:"", content:""}; card.theories.push(cur); }
@@ -3599,7 +3609,7 @@ function maoParseCard(text){
     }
   }
   String(text || "").split(/\r?\n/).forEach(function(line){
-    var m = line.match(/^\s*(科目|環節|爭點名稱|爭點簡介|學說名稱|主旨|判決|來源|內容)\s*[:：]\s?(.*)$/);
+    var m = line.match(/^\s*(科目|環節|爭點名稱|爭點簡介|狀態|學說名稱|主旨|判決|來源|內容|考場提示)\s*[:：]\s?(.*)$/);
     if(m && fields.indexOf(m[1]) >= 0){ setField(m[1], m[2].trim()); return; }
     if(!curField) return;
     var extra = line.replace(/\s+$/, "");
@@ -3607,18 +3617,93 @@ function maoParseCard(text){
     if(curField === "內容" && cur) cur.content += (cur.content ? "\n" : "") + extra;
     else if(curField === "主旨" && cur) cur.thesis += extra;
     else if(curField === "爭點簡介") card.summary += extra;
+    else if(curField === "考場提示") card.examTip += extra;
     else if(curField === "來源" && cur) cur.source += extra;
   });
   card.theories = card.theories.filter(function(t){ return t.name || t.thesis || t.judgment || t.source || t.content; });
   if(!sawField || !card.theories.length){
-    return {subject:"", section:"", title:"", summary:"",
+    return {subject:"", section:"", title:"", summary:"", status:"", examTip:"",
       theories:[{name:"貓貓回覆", thesis:"", judgment:"", source:"", content:String(text || "").trim()}]};
   }
   return card;
 }
 /* MAO-PARSE-END */
+
+function maoExistingTitles(){
+  var lines = [];
+  (state.subjects || []).forEach(function(subj){
+    (subj.sections || []).forEach(function(sec){
+      (sec.issues || []).forEach(function(issue){
+        if(issue && issue.title) lines.push(subj.name + "／" + sec.name + "／" + issue.title);
+      });
+    });
+  });
+  var out = "", i;
+  for(i = 0; i < lines.length && i < 200; i++){
+    if(out.length + lines[i].length + 1 > 3000) break;
+    out += (out ? "\n" : "") + lines[i];
+  }
+  return out;
+}
+function maoNormTitle(t){
+  return String(t || "").replace(/[\s　，。、；：:？?！!「」『』（）()【】\[\]／\/\-—_·・]/g, "").toLowerCase();
+}
+function maoTitleSimilar(a, b){
+  var x = maoNormTitle(a), y = maoNormTitle(b);
+  if(!x || !y) return false;
+  if(x === y) return true;
+  if(x.length >= 4 && y.length >= 4 && (x.indexOf(y) >= 0 || y.indexOf(x) >= 0)) return true;
+  function grams(t){ var g = {}, i; for(i = 0; i + 1 < t.length; i++) g[t.slice(i, i + 2)] = 1; return g; }
+  var gx = grams(x), gy = grams(y), hit = 0, total = 0, k;
+  for(k in gx){ total++; if(gy[k]) hit++; }
+  for(k in gy){ if(!gx[k]) total++; }
+  return total > 0 && (2 * hit / total) >= 0.55;
+}
+function maoCaseNumbers(text){
+  var m = String(text || "").match(/(?:\d+\s*年度?\s*)?(?:台上大|台抗大|台上|台抗|台再|憲判|釋字)\s*字?\s*第?\s*\d+\s*號/g) || [];
+  return m.map(function(x){ return x.replace(/\s+/g, ""); });
+}
+/* MAO-WARN-START */
+function maoCardWarnings(card, existingTitles){
+  var warnings = [];
+  var theories = (card && card.theories) || [];
+  var seenCases = {};
+  theories.forEach(function(t, idx){
+    var label = "學說「" + ((t.name || "").trim() || ("第" + (idx + 1) + "組")) + "」";
+    var cases = maoCaseNumbers(t.judgment);
+    if(cases.length && !(t.source || "").trim()){
+      warnings.push(label + "判決欄有字號（" + cases.join("、") + "）但來源空白，請核對字號與出處。");
+    }
+    cases.forEach(function(c){
+      if((c in seenCases) && seenCases[c] !== idx){
+        warnings.push("同一判決字號「" + c + "」同時掛在多個學說，請確認它到底採哪一說，不要一號兩掛。");
+      }
+      seenCases[c] = idx;
+    });
+    var content = (t.content || "").trim();
+    if(content.length < 50){
+      warnings.push(label + "內容只有 " + content.length + " 字，疑似只有結論、沒有推論過程。");
+    }
+  });
+  var title = (card && card.title || "").trim();
+  if(title){
+    (existingTitles || []).forEach(function(old){
+      var oldTitle = String(old).split("／").pop();
+      if(maoTitleSimilar(title, oldTitle)){
+        warnings.push("與現有爭點「" + old + "」名稱相似，可能重複建卡，建議先比對是否只需補充舊卡。");
+      }
+    });
+  }
+  return warnings;
+}
+/* MAO-WARN-END */
 function maoSaveCard(text, question, btn){
   var card = maoParseCard(text);
+  var warnings = maoCardWarnings(card, maoExistingTitles().split("\n").filter(Boolean));
+  if(warnings.length){
+    var ok = window.confirm("存入前咪先提醒你核對：\n\n・" + warnings.join("\n・") + "\n\n還是要存進爭點庫嗎？");
+    if(!ok){ toast("已取消存入，先核對再存"); return; }
+  }
   var subjName = (card.subject || "").trim();
   var subj = state.subjects.filter(function(x){ return x.name === subjName; })[0]
     || state.subjects.filter(function(x){ return x.name === "民法"; })[0]
@@ -3628,10 +3713,16 @@ function maoSaveCard(text, question, btn){
   var sec = subj.sections.filter(function(x){ return x.name === secName; })[0];
   if(!sec){ sec = {id:uid(), name:secName, issues:[]}; subj.sections.push(sec); }
   var title = (card.title || "").trim() || String(question || "").slice(0, 40) || "貓貓整理";
-  var theories = card.theories.map(function(t){
+  var theories = card.theories.map(function(t, ti){
     var content = (t.content || "").trim();
     var source = (t.source || "").trim();
     if(source && content.indexOf(source) < 0) content += (content ? "\n" : "") + "來源：" + source;
+    if(ti === card.theories.length - 1){
+      var status = (card.status || "").trim();
+      var examTip = (card.examTip || "").trim();
+      if(status && content.indexOf("狀態：" + status) < 0) content += (content ? "\n" : "") + "狀態：" + status;
+      if(examTip && content.indexOf(examTip) < 0) content += (content ? "\n" : "") + "考場提示：" + examTip;
+    }
     return {id:uid(), name:(t.name || "").trim() || "貓貓整理", thesis:(t.thesis || "").trim(),
       judgment:(t.judgment || "").trim(), content:content, flagged:false};
   });
