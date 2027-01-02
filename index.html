@@ -3605,9 +3605,10 @@ function maoAsk(question){
       })
     });
   }
+  var maoFellBack=false;
   return callModel(primaryModel).then(function(r){
     if((r.status===429 || r.status===404 || r.status===500 || r.status===503) && primaryModel !== GEMINI_DEFAULT_MODEL){
-      return callModel(GEMINI_DEFAULT_MODEL);
+      maoFellBack=true; return callModel(GEMINI_DEFAULT_MODEL);
     }
     return r;
   }).then(function(r){
@@ -3627,6 +3628,7 @@ function maoAsk(question){
       var parts = cand && cand.content && cand.content.parts;
       var text = parts ? parts.map(function(x){ return x.text || ""; }).join("").trim() : "";
       if(!text) throw new Error("貓貓這次沒回話，換個問法再試一次。");
+      if(maoFellBack) text="（強模型塞車，這張是 Flash-Lite 備援寫的，存之前多檢查狀態與字號喔）\n"+text;
       return text;
     });
   }).catch(function(err){
