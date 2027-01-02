@@ -524,6 +524,7 @@ textarea{resize:vertical;line-height:1.65}
 .drag-handle{min-height:44px;padding:6px 12px;border:1px solid var(--border,#ccc);border-radius:999px;background:var(--surface,#fff);color:inherit;cursor:grab;touch-action:none;font-weight:700}
 .drag-handle:active{cursor:grabbing}
 .section-block.dragging{opacity:.55;outline:3px dashed #c0392b;outline-offset:2px}
+.section-intro{white-space:normal;line-height:1.7;background:var(--surface,#fff);border:1px solid var(--border,#ddd);border-left:4px solid #c0392b;border-radius:12px;padding:12px 16px;margin:8px 0 14px}
 </style>
 </head>
 <body>
@@ -713,7 +714,7 @@ function normalize(raw){
     var subj = {id:String(s.id||uid()),name:String(s.name||"未命名科目"),sections:[]};
     (Array.isArray(s.sections)?s.sections:[]).forEach(function(sec){
       if(!sec || typeof sec!=="object") return;
-      var section = {id:String(sec.id||uid()),name:String(sec.name||"未命名環節"),issues:[]};
+      var section = {id:String(sec.id||uid()),name:String(sec.name||"未命名環節"),intro:String(sec.intro||""),issues:[]};
       (Array.isArray(sec.issues)?sec.issues:[]).forEach(function(it){
         if(!it || typeof it!=="object") return;
         var issue = {id:String(it.id||uid()),title:String(it.title||""),summary:String(it.summary||""),theories:[]};
@@ -967,7 +968,7 @@ function renderChips(){
 function issueMatches(x){
   if(!searchQuery) return true;
   var q = searchQuery.toLowerCase();
-  var hay = [x.subject.name,x.section.name,x.issue.title,x.issue.summary||""];
+  var hay = [x.subject.name,x.section.name,x.section.intro||"",x.issue.title,x.issue.summary||""];
   x.issue.theories.forEach(function(t){ hay.push(t.name,t.thesis,t.judgment,t.content); });
   return hay.join("\n").toLowerCase().indexOf(q) >= 0;
 }
@@ -1004,8 +1005,10 @@ function renderLibrary(){
         '<button class="btn ghost small" type="button" data-act="add-issue" data-subject="'+subj.id+'" data-section="'+sec.id+'">＋ 爭點</button>'+
         '<button class="icon-btn" type="button" data-act="rename-section" data-id="'+sec.id+'" aria-label="重新命名環節">'+ICON.edit+"</button>"+
         sortBtns("section",sec.id,seci,subj.sections.length)+
+        '<button class="btn ghost small" type="button" data-act="edit-section-intro" data-id="'+sec.id+'">環節介紹</button>'+
         '<button class="icon-btn danger" type="button" data-act="delete-section" data-id="'+sec.id+'" aria-label="刪除環節">'+ICON.trash+"</button>"+
-        "</span></div>";
+        "</span></div>"+
+        ((sec.intro||"").trim() ? '<div class="section-intro">'+esc(sec.intro).replace(/\n/g,"<br>")+"</div>" : "");
       if(!shown.length){
         subjHtml += '<div class="empty"><div class="big">這個環節還沒有爭點</div>'+
           "<p>把考試會考的爭點加進來，再逐一填上各學說的主旨、判決與內容。</p>"+
@@ -1336,6 +1339,7 @@ function handleLibraryAction(act,id,btn){
       break;
     case "subject-up": if(moveIn(state.subjects,id,-1)){ markDirty(); renderLibrary(); } break;
     case "subject-down": if(moveIn(state.subjects,id,1)){ markDirty(); renderLibrary(); } break;
+    case "edit-section-intro": editSectionIntro(id); break;
     case "rename-section":
       x = findSubjectOfSection(id);
       if(x) nameDialog("重新命名環節","環節名稱",x.section.name,function(name){
@@ -3420,6 +3424,27 @@ function sectionMoveDialog(sectionId){
     }
     ov.remove(); markDirty(); renderLibrary(); toast("環節「"+sec.name+"」已移動，記得按儲存");
     setTimeout(function(){ var el=document.getElementById("sec-"+sectionId); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },60);
+  });
+}
+
+function editSectionIntro(sectionId){
+  var found=findSubjectOfSection(sectionId); if(!found) return;
+  var old=document.getElementById("secIntroOverlay"); if(old) old.remove();
+  var ov=document.createElement("div"); ov.id="secIntroOverlay";
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px";
+  ov.innerHTML='<div style="background:var(--surface,#fff);color:inherit;border-radius:16px;max-width:640px;width:100%;max-height:88dvh;overflow:auto;padding:18px">'
+    +'<h3 style="margin:0 0 6px">環節介紹：'+esc(found.section.name)+'</h3>'
+    +'<p style="margin:0 0 10px;opacity:.75">打這個環節的基本架構、要件順序、請求權地圖，顯示在環節標題下方。</p>'
+    +'<textarea id="secIntroText" rows="12" style="width:100%;box-sizing:border-box;font-size:16px;line-height:1.7;padding:12px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit" placeholder="例如：無因管理基本架構&#10;1. 成立：第172條 未受委任、無義務、為他人管理意思&#10;2. 適法：第176條 利於本人＋不違反意思→費用、債務、損害&#10;3. 不適法：第177條 以本人所得利益為限"></textarea>'
+    +'<div style="display:flex;gap:10px;margin-top:14px"><button type="button" id="secIntroSave" style="flex:1;min-height:48px;border-radius:12px;border:0;background:#c0392b;color:#fff;font-size:16px;cursor:pointer">存介紹</button>'
+    +'<button type="button" id="secIntroCancel" style="flex:1;min-height:48px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit;font-size:16px;cursor:pointer">取消</button></div></div>';
+  document.body.appendChild(ov);
+  var ta=document.getElementById("secIntroText"); ta.value=found.section.intro||""; ta.focus();
+  document.getElementById("secIntroCancel").addEventListener("click",function(){ ov.remove(); });
+  ov.addEventListener("click",function(e){ if(e.target===ov) ov.remove(); });
+  document.getElementById("secIntroSave").addEventListener("click",function(){
+    found.section.intro=ta.value;
+    ov.remove(); markDirty(); renderLibrary(); toast("環節介紹已更新，記得按儲存");
   });
 }
 </script>
