@@ -515,6 +515,11 @@ textarea{resize:vertical;line-height:1.65}
 .mao-inputrow{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--surface);align-items:flex-end}
 .mao-inputrow textarea{flex:1;min-height:48px;max-height:120px;resize:none;padding:11px 13px}
 .mao-send{flex:none;min-height:48px}
+.mao-photo-btn{flex:none;width:48px;min-height:48px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:1.25rem;cursor:pointer}
+.mao-attach{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line);background:var(--accent-soft);font-size:.9rem}
+.mao-attach img{width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.mao-attach span{flex:1;line-height:1.4}
+.mao-attach button{flex:none;min-height:40px}
 @media (max-width:560px){
   .mao-fab{right:12px;padding:12px 17px}
   .mao-panel{right:12px;left:12px;width:auto;height:min(72dvh,640px)}
@@ -662,13 +667,20 @@ textarea{resize:vertical;line-height:1.65}
 <button class="mao-fab" id="maoFab" type="button" aria-haspopup="dialog" aria-expanded="false">🐱 問貓貓</button>
 <section class="mao-panel" id="maoPanel" role="dialog" aria-label="問貓貓" hidden>
   <div class="mao-head">
-    <b>🐱 貓貓<span class="sub">問爭點，咪整理成爭點卡給你存</span></b>
+    <b>🐱 貓貓<span class="sub">問爭點，或傳便利貼／貼筆記，咪直接做成卡</span></b>
     <button class="mao-close" id="maoClose" type="button" aria-label="關閉問貓貓">✕</button>
   </div>
   <div class="mao-msgs" id="maoMsgs" aria-live="polite"></div>
   <div class="mao-hint" id="maoKeyHint" hidden>還沒填 Gemini 金鑰，咪沒辦法回答 (´･ω･`)<br>到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 免費申請（不用綁卡），貼進爭點庫上方「問貓貓 Gemini 設定」的金鑰欄。</div>
+  <div class="mao-attach" id="maoAttach" hidden>
+    <img id="maoAttachImg" alt="已選的筆記照片">
+    <span>已選筆記照片，送出後咪只照你的筆記做成爭點卡，不另外想學說。</span>
+    <button class="btn small" id="maoAttachRemove" type="button">移除</button>
+  </div>
   <div class="mao-inputrow">
-    <textarea id="maoInput" rows="2" placeholder="問咪爭點，例如：無權處分後繼承怎麼處理？" aria-label="問貓貓的問題"></textarea>
+    <button class="mao-photo-btn" id="maoPhotoBtn" type="button" aria-label="傳便利貼或爭點卡照片" title="傳便利貼／爭點卡照片">📷</button>
+    <input type="file" id="maoPhotoFile" accept="image/*" hidden>
+    <textarea id="maoInput" rows="2" placeholder="問爭點，或貼上你的筆記；也可按📷傳便利貼，咪直接做成卡" aria-label="問貓貓的問題"></textarea>
     <button class="btn primary mao-send" id="maoSend" type="button">送出</button>
   </div>
 </section>
@@ -2927,6 +2939,7 @@ var MAO_SYSTEM = "你是貓貓，台灣法律考試陪讀夥伴。說繁體中�
   + "【兩說完整規則】爭點有原則與例外、肯定與限制肯定時，必須拆成兩組學說分開寫，不得把例外塞進原則說裡混寫；只寫一說時須在簡介明說無對立學說。\n"
   + "【環節規則】環節優先從現有爭點清單已有的環節名選，不要自創近似名稱（例如債篇總則、債編總則）；清單沒有才用教科書章節名。\n"
   + "【寫卡程序，四步缺一不可】第一步拆要件：寫卡前先在心裡列主觀要件、客觀要件、法條原文；爭點涉及兩個相近概念時，先寫兩者區別（差在哪個要件、主觀上知不知道、效果有何不同），區別寫不出來就不准寫學說，改標待查證並只寫能確定的部分。簡介不得出現自相矛盾的定義（例如明知又誤信）。第二步判決對位：掛任何字號前，先寫出該判決要旨一句話，要旨處理的爭點與本卡相同才可掛；使用者給的字號只能用在該判決真正講的爭點，不得移用到別的爭點；對不上寫無直接判決。第三步通說具名：寫通說、多數說、實務見解必須附學者名或書名期刊或判決字號，附不出來改寫學說見解並標待查證，不得自創學說名稱冒充通說。第四步挑錯：輸出前逐項檢查主旨與內容結論一致、兩說前提真不同、相近概念沒混、字號要旨對位；任一不過就重寫該組，重寫不好就降級待查證。\n"
+  + "【使用者自傳筆記整理模式，最優先】使用者傳照片、便利貼、手寫筆記，或貼上自己寫的爭點草稿時，你的工作只是把他的內容做成爭點卡，不用想、不用查、不用發明。只依原稿整理：保留原稿的爭點、學說名稱、順序與推論，僅補齊格式欄位，以及能由原稿直接推出的一句爭點簡介、主旨與考場提示。原稿沒寫的學說、判決字號、學者、條號一律不得新增；判決或來源沒寫就寫無直接判決／待查證。照片背景的印刷文字不是筆記，除非手寫內容明引，否則忽略。手寫看不清的字不要猜，相關欄位寫原文不清、待查證。狀態預設待查證。直接輸出完整爭點卡，不要問問題、不要前言、不要解釋你如何整理。\n"
   + "不是爭點問題時，正常聊天短短回就好，不用套格式。";
 var maoHistory = [];
 var maoBusy = false;
@@ -2948,7 +2961,7 @@ function maoOpen(open){
   if(open){
     maoRefreshKeyHint();
     if(!maoEl("maoMsgs").children.length){
-      maoAddMsg("cat", "咪在這裡 ฅ^•ﻌ•^ฅ 丟一個爭點給咪，咪整理成爭點卡，你按一下就能存進爭點庫。");
+      maoAddMsg("cat", "咪在這裡 ฅ^•ﻌ•^ฅ 丟爭點給咪，或按📷傳你的便利貼、貼上筆記，咪只照你的內容直接做成爭點卡。");
     }
     setTimeout(function(){ maoEl("maoInput").focus(); }, 30);
   }
@@ -2986,13 +2999,25 @@ function maoCandidateUrls(q){
   return urls.slice(0,6);
 }
 
-function maoAsk(question){
+var maoPendingImage = null;
+function maoIsOwnNote(q, hasImage){
+  if(hasImage) return true;
+  q = String(q || "");
+  if(/(學說名稱|主旨|判決|來源|內容|考場提示)\s*[:：]/.test(q)) return true;
+  if(q.length >= 60 && /(→|->|☆|★)/.test(q) && /說/.test(q)) return true;
+  if(q.length >= 120 && /爭點/.test(q) && /說/.test(q)) return true;
+  return false;
+}
+function maoAsk(question, image){
   var key = geminiKey();
   if(!key) return Promise.reject(new Error("NO_KEY"));
   var titles = maoExistingTitles();
-  var corpusHits = maoRetrieve(question);
-  var candUrls = maoCandidateUrls(question);
-  var augmented = question;
+  var ownNote = maoIsOwnNote(question, !!image);
+  var corpusHits = ownNote ? [] : maoRetrieve(question);
+  var candUrls = ownNote ? [] : maoCandidateUrls(question);
+  var augmented = ownNote
+    ? "【使用者自傳筆記整理模式】下面是使用者自己的筆記" + (image ? "照片" : "") + "。不用想、不用查，只照原稿做成完整爭點卡；不得新增原稿沒有的學說、判決、學者或條號，看不清就標原文不清、待查證。\n\n" + question
+    : question;
   if(corpusHits.length){
     augmented += "\n\n【本地語料庫檢索結果（優先依此寫卡，引用時標編號與來源；語料沒寫的不要補成已查證）】\n" +
       corpusHits.map(function(e){ return "["+e.id+"|"+e.level+"級] "+e.subject+"／"+e.section+"／"+e.title+"｜來源："+e.source+(e.url?"｜"+e.url:"")+"\n"+e.text; }).join("\n---\n");
@@ -3001,7 +3026,9 @@ function maoAsk(question){
     augmented += "\n\n【可開啟查證的網址（請用 URL context 工具實際開啟閱讀，不要只憑記憶；讀不到或內容不符就標待查證，但不要空白，仍給草稿並附來源連結）】\n" + candUrls.join("\n");
   }
   if(titles) augmented += "\n\n【現有爭點標題清單（避免重複建卡；相同或相近請註明關係、只補缺漏）】\n" + titles;
-  var contents = maoHistory.concat([{role:"user", parts:[{text:augmented}]}]);
+  var userParts = [{text:augmented}];
+  if(image) userParts.push({inlineData:{mimeType:image.mimeType, data:image.data}});
+  var contents = maoHistory.concat([{role:"user", parts:userParts}]);
   var primaryModel = geminiModel() === GEMINI_DEFAULT_MODEL ? "gemini-3.8-flash" : geminiModel();
   function callModel(model){
     return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
@@ -3010,8 +3037,8 @@ function maoAsk(question){
       body:JSON.stringify({
         systemInstruction:{parts:[{text:MAO_SYSTEM}]},
         contents:contents,
-        tools:[{url_context:{}}],
-        generationConfig:{temperature:0.2, maxOutputTokens:8192}
+        tools:ownNote ? [] : [{url_context:{}}],
+        generationConfig:{temperature:ownNote ? 0.1 : 0.2, maxOutputTokens:8192}
       })
     });
   }
@@ -3235,24 +3262,57 @@ function maoDoSave(card, question, btn, subj, sec){
   if(btn){ btn.disabled = true; btn.textContent = "✅ 已存進爭點庫"; }
   toast("已存到「" + subj.name + "／" + sec.name + "」爭點「" + title + "」");
 }
+function maoSetPendingImage(img){
+  maoPendingImage = img || null;
+  var box = maoEl("maoAttach");
+  if(box) box.hidden = !maoPendingImage;
+  if(maoPendingImage) maoEl("maoAttachImg").src = maoPendingImage.dataUrl;
+}
+function maoReadPhoto(file){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onerror = function(){ reject(new Error("照片讀不到，換一張再試")); };
+    reader.onload = function(){
+      var img = new Image();
+      img.onerror = function(){ reject(new Error("這張照片打不開，換一張再試")); };
+      img.onload = function(){
+        var maxSide = 1800;
+        var scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        var dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        resolve({mimeType:"image/jpeg", data:dataUrl.split(",")[1], dataUrl:dataUrl});
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 function maoSend(){
   if(maoBusy) return;
   var input = maoEl("maoInput");
   var q = input.value.trim();
-  if(!q) return;
+  var image = maoPendingImage;
+  if(!q && !image) return;
   maoRefreshKeyHint();
   if(!geminiKey()){
     maoAddMsg("sys", "還沒填金鑰，先照上面提示貼好，咪才能回答 (´･ω･`)");
     return;
   }
+  var askText = q || "請把照片裡我的筆記做成爭點卡。";
+  var ownNote = maoIsOwnNote(askText, !!image);
   input.value = "";
-  maoAddMsg("me", q);
+  maoSetPendingImage(null);
+  maoAddMsg("me", image ? ("📷 已傳筆記照片" + (q ? "\n" + q : "")) : q);
   maoBusy = true;
   maoEl("maoSend").disabled = true;
-  var waiting = maoAddMsg("cat", "咪想一下… ฅ^•ﻌ•^ฅ");
-  maoAsk(q).then(function(text){
+  maoEl("maoPhotoBtn").disabled = true;
+  var waiting = maoAddMsg("cat", ownNote ? "咪照你的筆記做成卡，不另外想… ฅ^•ﻌ•^ฅ" : "咪想一下… ฅ^•ﻌ•^ฅ");
+  maoAsk(askText, image).then(function(text){
     waiting.textContent = text;
-    maoHistory.push({role:"user", parts:[{text:q}]});
+    maoHistory.push({role:"user", parts:[{text:askText}]});
     maoHistory.push({role:"model", parts:[{text:text}]});
     if(maoHistory.length > 20) maoHistory = maoHistory.slice(-20);
     var actions = document.createElement("div");
@@ -3260,7 +3320,7 @@ function maoSend(){
     var saveBtn = document.createElement("button");
     saveBtn.type = "button"; saveBtn.className = "btn primary small";
     saveBtn.textContent = "💾 存進爭點庫";
-    saveBtn.addEventListener("click", function(){ maoSaveCard(text, q, saveBtn); });
+    saveBtn.addEventListener("click", function(){ maoSaveCard(text, askText, saveBtn); });
     var copyBtn = document.createElement("button");
     copyBtn.type = "button"; copyBtn.className = "btn small";
     copyBtn.textContent = "複製";
@@ -3274,6 +3334,7 @@ function maoSend(){
     waiting.appendChild(actions);
     maoEl("maoMsgs").scrollTop = maoEl("maoMsgs").scrollHeight;
   }).catch(function(err){
+    if(image) maoSetPendingImage(image);
     waiting.className = "mao-msg sys";
     waiting.textContent = (err && err.message === "NO_KEY")
       ? "還沒填金鑰，先照上面提示貼好，咪才能回答 (´･ω･`)"
@@ -3282,9 +3343,21 @@ function maoSend(){
   }).then(function(){
     maoBusy = false;
     maoEl("maoSend").disabled = false;
+    maoEl("maoPhotoBtn").disabled = false;
   });
 }
 maoEl("maoSend").addEventListener("click", maoSend);
+maoEl("maoPhotoBtn").addEventListener("click", function(){ maoEl("maoPhotoFile").click(); });
+maoEl("maoAttachRemove").addEventListener("click", function(){ maoSetPendingImage(null); maoEl("maoPhotoFile").value=""; });
+maoEl("maoPhotoFile").addEventListener("change", function(e){
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  maoReadPhoto(file).then(function(img){
+    maoSetPendingImage(img);
+    maoEl("maoInput").focus();
+  }).catch(function(err){ toast(err.message || "照片讀不到"); });
+});
 maoEl("maoInput").addEventListener("keydown", function(e){
   if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); maoSend(); }
 });
