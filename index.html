@@ -3436,12 +3436,20 @@ function editSectionIntro(sectionId){
     +'<h3 style="margin:0 0 6px">環節介紹：'+esc(found.section.name)+'</h3>'
     +'<p style="margin:0 0 10px;opacity:.75">打這個環節的基本架構、要件順序、請求權地圖，顯示在環節標題下方。</p>'
     +'<textarea id="secIntroText" rows="12" style="width:100%;box-sizing:border-box;font-size:16px;line-height:1.7;padding:12px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit" placeholder="例如：無因管理基本架構&#10;1. 成立：第172條 未受委任、無義務、為他人管理意思&#10;2. 適法：第176條 利於本人＋不違反意思→費用、債務、損害&#10;3. 不適法：第177條 以本人所得利益為限"></textarea>'
+    +'<button type="button" id="secIntroMao" style="width:100%;min-height:48px;margin-top:12px;border-radius:12px;border:1px solid #c0392b;background:transparent;color:inherit;font-size:16px;cursor:pointer">🐱 讓貓貓整理這個環節的基本架構</button>'
     +'<div style="display:flex;gap:10px;margin-top:14px"><button type="button" id="secIntroSave" style="flex:1;min-height:48px;border-radius:12px;border:0;background:#c0392b;color:#fff;font-size:16px;cursor:pointer">存介紹</button>'
     +'<button type="button" id="secIntroCancel" style="flex:1;min-height:48px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit;font-size:16px;cursor:pointer">取消</button></div></div>';
   document.body.appendChild(ov);
   var ta=document.getElementById("secIntroText"); ta.value=found.section.intro||""; ta.focus();
   document.getElementById("secIntroCancel").addEventListener("click",function(){ ov.remove(); });
   ov.addEventListener("click",function(e){ if(e.target===ov) ov.remove(); });
+  document.getElementById("secIntroMao").addEventListener("click",function(){
+    var btn=this; btn.disabled=true; btn.textContent="貓貓整理中…";
+    var q="請整理「"+found.subject.name+"／"+found.section.name+"」這個環節的基本架構，給我可以直接存成環節介紹的文字。格式：第一行環節定位一句話，接著依要件順序、類型、請求權或效果、重要爭點地圖分段條列，每段標法條條號。不要寫爭點卡格式，不要編判決字號，不確定的標待查證。"+(ta.value.trim()?"\n\n我現在寫的草稿如下，請在此基礎上整理補齊，保留我的寫法：\n"+ta.value:"");
+    maoAsk(q).then(function(text){ ta.value=text; toast("貓貓整理好了，看過再按存介紹"); })
+    .catch(function(err){ toast("貓貓連不上："+(err&&err.message||err)); })
+    .then(function(){ btn.disabled=false; btn.textContent="🐱 讓貓貓整理這個環節的基本架構"; });
+  });
   document.getElementById("secIntroSave").addEventListener("click",function(){
     found.section.intro=ta.value;
     ov.remove(); markDirty(); renderLibrary(); toast("環節介紹已更新，記得按儲存");
