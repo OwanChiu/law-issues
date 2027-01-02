@@ -729,6 +729,7 @@ function normalize(raw){
   var out = {subjects:[],records:[],srsDailyGoal:10,srsLog:{},srsInitialized:false};
   if(!raw || typeof raw!=="object") return seedState();
   var subs = Array.isArray(raw.subjects)?raw.subjects:[];
+  var seenIssueIds={}, seenIssueSigs={};
   subs.forEach(function(s){
     if(!s || typeof s!=="object") return;
     var subj = {id:String(s.id||uid()),name:String(s.name||"未命名科目"),sections:[]};
@@ -747,6 +748,9 @@ function normalize(raw){
             judgment:String(t.judgment||""),content:String(t.content||""),flagged:!!t.flagged
           });
         });
+        var sig=JSON.stringify([issue.title,issue.summary,issue.theories.map(function(t){return [t.name,t.thesis,t.judgment,t.content];})]);
+        if(seenIssueIds[issue.id] || (issue.title && seenIssueSigs[sig])) return;
+        seenIssueIds[issue.id]=1; if(issue.title) seenIssueSigs[sig]=1;
         section.issues.push(issue);
       });
       subj.sections.push(section);
@@ -3363,14 +3367,9 @@ function maoPickDestination(suggestSubj, suggestSec, cb){
   });
   html+='<button type="button" id="maoDestCancel" style="width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit">取消，不存了</button></div>';
   ov.innerHTML=html; document.body.appendChild(ov);
-  ov.querySelectorAll("[data-dest-sec]").forEach(function(btn){
-    btn.addEventListener("click",function(){
-      var subj=(state.subjects||[]).filter(function(x){return x.id===btn.getAttribute("data-dest-subj");})[0];
-      var sec=subj&&subj.sections.filter(function(x){return x.id===btn.getAttribute("data-dest-sec");})[0];
-      if(subj&&sec){ ov.remove(); cb(subj,sec); }
-    });
-  });
+  var destDone=false;
   ov.addEventListener("click",function(e){
+    if(destDone) return;
     if(e.target===ov||e.target.id==="maoDestCancel"){ ov.remove(); return; }
     var b=e.target.closest?e.target.closest("[data-dest-sec],[data-dest-new]"):null;
     if(!b) return;
@@ -3381,11 +3380,11 @@ function maoPickDestination(suggestSubj, suggestSec, cb){
       if(!name||!name.trim()) return;
       var sec2=subj2.sections.filter(function(x){return x.name===name.trim();})[0];
       if(!sec2){ sec2={id:uid(),name:name.trim(),issues:[]}; subj2.sections.push(sec2); }
-      ov.remove(); cb(subj2,sec2); return;
+      destDone=true; ov.remove(); cb(subj2,sec2); return;
     }
     var subj=(state.subjects||[]).filter(function(x){return x.id===b.getAttribute("data-dest-subj");})[0];
     var sec=subj&&subj.sections.filter(function(x){return x.id===b.getAttribute("data-dest-sec");})[0];
-    if(subj&&sec){ ov.remove(); cb(subj,sec); }
+    if(subj&&sec){ destDone=true; ov.remove(); cb(subj,sec); }
   });
 }
 function maoDoSave(card, question, btn, subj, sec){
@@ -3583,26 +3582,17 @@ function moveIssueDialog(issueId){
   });
   html+='<button type="button" id="moveIssueCancel" style="width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit">取消</button></div>';
   ov.innerHTML=html; document.body.appendChild(ov);
-  ov.querySelectorAll("[data-move-to]").forEach(function(btn){
-    btn.addEventListener("click",function(){ ov.dispatchEvent(new CustomEvent("movePick",{detail:btn.getAttribute("data-move-to")})); });
-  });
-  ov.addEventListener("movePick",function(e){
-    var dest=findSubjectOfSection(e.detail);
-    if(!dest) return;
-    x.section.issues=x.section.issues.filter(function(it){return it.id!==issueId;});
-    dest.section.issues.push(x.issue);
-    ov.remove(); markDirty(); renderLibrary();
-    toast("已移到「"+dest.subject.name+"／"+dest.section.name+"」，記得按儲存");
-    setTimeout(function(){ var el=document.getElementById("issue-"+issueId); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },60);
-  });
+  var moveDone=false;
   ov.addEventListener("click",function(e){
+    if(moveDone) return;
     if(e.target===ov||e.target.id==="moveIssueCancel"){ ov.remove(); return; }
     var b=e.target.closest?e.target.closest("[data-move-to]"):null;
     if(!b||b.disabled) return;
     var dest=findSubjectOfSection(b.getAttribute("data-move-to"));
     if(!dest) return;
+    moveDone=true;
     x.section.issues=x.section.issues.filter(function(it){return it.id!==issueId;});
-    dest.section.issues.push(x.issue);
+    if(dest.section.issues.indexOf(x.issue)<0) dest.section.issues.push(x.issue);
     ov.remove(); markDirty(); renderLibrary();
     toast("已移到「"+dest.subject.name+"／"+dest.section.name+"」，記得按儲存");
     setTimeout(function(){ var el=document.getElementById("issue-"+issueId); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },60);
@@ -3625,21 +3615,13 @@ function sectionMoveDialog(sectionId){
   html+='<button type="button" data-sec-last="1" style="display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit;font-size:16px;cursor:pointer">移到最後面</button>';
   html+='<button type="button" id="secMoveCancel" style="width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit">取消</button></div>';
   ov.innerHTML=html; document.body.appendChild(ov);
-  ov.querySelectorAll("[data-sec-before],[data-sec-last]").forEach(function(btn){
-    btn.addEventListener("click",function(){
-      subj.sections=subj.sections.filter(function(x){return x.id!==sectionId;});
-      if(btn.hasAttribute("data-sec-last")) subj.sections.push(sec);
-      else{
-        var idx=subj.sections.findIndex(function(x){return x.id===btn.getAttribute("data-sec-before");});
-        subj.sections.splice(idx<0?subj.sections.length:idx,0,sec);
-      }
-      ov.remove(); markDirty(); renderLibrary(); toast("環節「"+sec.name+"」已移動，記得按儲存");
-    });
-  });
+  var secMoveDone=false;
   ov.addEventListener("click",function(e){
+    if(secMoveDone) return;
     if(e.target===ov||e.target.id==="secMoveCancel"){ ov.remove(); return; }
     var b=e.target.closest?e.target.closest("[data-sec-before],[data-sec-last]"):null;
     if(!b) return;
+    secMoveDone=true;
     subj.sections=subj.sections.filter(function(x){return x.id!==sectionId;});
     if(b.hasAttribute("data-sec-last")) subj.sections.push(sec);
     else{
