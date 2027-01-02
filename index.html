@@ -3606,7 +3606,7 @@ function maoAsk(question){
     });
   }
   return callModel(primaryModel).then(function(r){
-    if((r.status===429 || r.status===404) && primaryModel !== GEMINI_DEFAULT_MODEL){
+    if((r.status===429 || r.status===404 || r.status===500 || r.status===503) && primaryModel !== GEMINI_DEFAULT_MODEL){
       return callModel(GEMINI_DEFAULT_MODEL);
     }
     return r;
