@@ -3181,6 +3181,13 @@ function maoPickDestination(suggestSubj, suggestSec, cb){
   });
   html+='<button type="button" id="maoDestCancel" style="width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit">取消，不存了</button></div>';
   ov.innerHTML=html; document.body.appendChild(ov);
+  ov.querySelectorAll("[data-dest-sec]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var subj=(state.subjects||[]).filter(function(x){return x.id===btn.getAttribute("data-dest-subj");})[0];
+      var sec=subj&&subj.sections.filter(function(x){return x.id===btn.getAttribute("data-dest-sec");})[0];
+      if(subj&&sec){ ov.remove(); cb(subj,sec); }
+    });
+  });
   ov.addEventListener("click",function(e){
     if(e.target===ov||e.target.id==="maoDestCancel"){ ov.remove(); return; }
     var b=e.target.closest?e.target.closest("[data-dest-sec],[data-dest-new]"):null;
@@ -3325,6 +3332,12 @@ if(dirty){
   document.addEventListener("pointercancel",endDrag);
 })();
 
+
+function findSubjectOfSection(sectionId){
+  var r=null;
+  (state.subjects||[]).forEach(function(s){ s.sections.forEach(function(sc){ if(sc.id===sectionId) r={subject:s,section:sc}; }); });
+  return r;
+}
 function moveIssueDialog(issueId){
   var x=findIssue(issueId); if(!x) return;
   var old=document.getElementById("moveIssueOverlay"); if(old) old.remove();
@@ -3342,6 +3355,18 @@ function moveIssueDialog(issueId){
   });
   html+='<button type="button" id="moveIssueCancel" style="width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit">取消</button></div>';
   ov.innerHTML=html; document.body.appendChild(ov);
+  ov.querySelectorAll("[data-move-to]").forEach(function(btn){
+    btn.addEventListener("click",function(){ ov.dispatchEvent(new CustomEvent("movePick",{detail:btn.getAttribute("data-move-to")})); });
+  });
+  ov.addEventListener("movePick",function(e){
+    var dest=findSubjectOfSection(e.detail);
+    if(!dest) return;
+    x.section.issues=x.section.issues.filter(function(it){return it.id!==issueId;});
+    dest.section.issues.push(x.issue);
+    ov.remove(); markDirty(); renderLibrary();
+    toast("已移到「"+dest.subject.name+"／"+dest.section.name+"」，記得按儲存");
+    setTimeout(function(){ var el=document.getElementById("issue-"+issueId); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },60);
+  });
   ov.addEventListener("click",function(e){
     if(e.target===ov||e.target.id==="moveIssueCancel"){ ov.remove(); return; }
     var b=e.target.closest?e.target.closest("[data-move-to]"):null;
@@ -3372,6 +3397,17 @@ function sectionMoveDialog(sectionId){
   html+='<button type="button" data-sec-last="1" style="display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit;font-size:16px;cursor:pointer">移到最後面</button>';
   html+='<button type="button" id="secMoveCancel" style="width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit">取消</button></div>';
   ov.innerHTML=html; document.body.appendChild(ov);
+  ov.querySelectorAll("[data-sec-before],[data-sec-last]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      subj.sections=subj.sections.filter(function(x){return x.id!==sectionId;});
+      if(btn.hasAttribute("data-sec-last")) subj.sections.push(sec);
+      else{
+        var idx=subj.sections.findIndex(function(x){return x.id===btn.getAttribute("data-sec-before");});
+        subj.sections.splice(idx<0?subj.sections.length:idx,0,sec);
+      }
+      ov.remove(); markDirty(); renderLibrary(); toast("環節「"+sec.name+"」已移動，記得按儲存");
+    });
+  });
   ov.addEventListener("click",function(e){
     if(e.target===ov||e.target.id==="secMoveCancel"){ ov.remove(); return; }
     var b=e.target.closest?e.target.closest("[data-sec-before],[data-sec-last]"):null;
