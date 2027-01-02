@@ -390,6 +390,13 @@ textarea{resize:vertical;line-height:1.65}
 
 /* ---------- 每日使用時間 ---------- */
 .usage-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.srs-card{background:var(--accent-soft);border:2px solid var(--accent);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.srs-card h3{margin:0 0 6px;font-size:1.1rem}
+.srs-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.srs-progress{height:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:10px}
+.srs-progress i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.srs-due-list{margin:10px 0 0;padding-left:20px;line-height:1.7}
+.srs-answer{white-space:pre-wrap;line-height:1.7;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;max-height:45dvh;overflow:auto}
 .usage-card h3{margin:0 0 4px;font-size:1.05rem}
 .usage-note{color:var(--muted);font-size:.85rem;margin:0 0 12px}
 .usage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -577,6 +584,7 @@ textarea{resize:vertical;line-height:1.65}
     <section id="view-library" aria-label="爭點庫">
 
       <div class="home-hero" id="homeHero" aria-label="考試倒數與每日詩詞"></div>
+      <div class="srs-card" id="srsCard" aria-label="間隔複習提醒"></div>
       <div class="usage-card" id="usageCard" aria-label="每日使用時間統計"></div>
       <div class="tools-card" aria-label="法條查詢與 Gemini 設定">
         <h3>⚖️ 法條查詢</h3>
@@ -718,7 +726,7 @@ function seedState(){
   };
 }
 function normalize(raw){
-  var out = {subjects:[],records:[]};
+  var out = {subjects:[],records:[],srsDailyGoal:10,srsLog:{},srsInitialized:false};
   if(!raw || typeof raw!=="object") return seedState();
   var subs = Array.isArray(raw.subjects)?raw.subjects:[];
   subs.forEach(function(s){
@@ -729,7 +737,9 @@ function normalize(raw){
       var section = {id:String(sec.id||uid()),name:String(sec.name||"未命名環節"),intro:String(sec.intro||""),issues:[]};
       (Array.isArray(sec.issues)?sec.issues:[]).forEach(function(it){
         if(!it || typeof it!=="object") return;
-        var issue = {id:String(it.id||uid()),title:String(it.title||""),summary:String(it.summary||""),theories:[]};
+        var issue = {id:String(it.id||uid()),title:String(it.title||""),summary:String(it.summary||""),theories:[],
+          createdAt:String(it.createdAt||""),
+          srs:(it.srs && typeof it.srs==="object") ? {level:Math.max(0,Math.min(6,Number(it.srs.level)||0)),nextDue:String(it.srs.nextDue||""),lastReviewedAt:String(it.srs.lastReviewedAt||"")} : null};
         (Array.isArray(it.theories)?it.theories:[]).forEach(function(t){
           if(!t || typeof t!=="object") return;
           issue.theories.push({
@@ -753,6 +763,9 @@ function normalize(raw){
       ratings:Array.isArray(r.ratings)?r.ratings.map(String):[]
     });
   });
+  out.srsDailyGoal = [5,10,15,20,30].indexOf(Number(raw.srsDailyGoal))>=0 ? Number(raw.srsDailyGoal) : 10;
+  out.srsLog = (raw.srsLog && typeof raw.srsLog==="object" && !Array.isArray(raw.srsLog)) ? raw.srsLog : {};
+  out.srsInitialized = !!raw.srsInitialized;
   if(!out.subjects.length) out.subjects = seedState().subjects;
   return out;
 }
@@ -993,8 +1006,145 @@ function theoryView(t,i){
   if(!body) body = '<p style="color:var(--muted);margin:4px 0">尚未填寫，點「編輯」補上主旨、判決與內容。</p>';
   return '<div class="theory-view"><h4><span class="idx">'+(i+1)+"</span>"+esc(t.name||"未命名學說")+"</h4>"+body+"</div>";
 }
+
+/* ================= 間隔複習（SRS） ================= */
+var SRS_INTERVALS = [1,3,7,14,30,60,90];
+function srsToday(){
+  try{ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
+  catch(e){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+}
+function srsAddDays(dateStr,days){
+  var p=dateStr.split("-").map(Number);
+  var d=new Date(Date.UTC(p[0],p[1]-1,p[2]+days));
+  return d.toISOString().slice(0,10);
+}
+function srsEnsure(){
+  var today=srsToday(), changed=false, idx=0;
+  if(!state.srsLog || typeof state.srsLog!=="object") state.srsLog={};
+  if([5,10,15,20,30].indexOf(Number(state.srsDailyGoal))<0) state.srsDailyGoal=10;
+  allIssues().forEach(function(x){
+    var it=x.issue;
+    if(!it.srs){
+      if(!state.srsInitialized){
+        it.srs={level:0,nextDue:srsAddDays(today,idx%7),lastReviewedAt:""};
+      }else{
+        if(!it.createdAt) it.createdAt=today;
+        it.srs={level:0,nextDue:srsAddDays(today,1),lastReviewedAt:""};
+      }
+      changed=true;
+    }
+    if(!it.srs.nextDue){ it.srs.nextDue=today; changed=true; }
+    idx++;
+  });
+  if(!state.srsInitialized){ state.srsInitialized=true; changed=true; }
+  if(changed) persistDraft(false);
+}
+function srsDueList(){
+  srsEnsure();
+  var today=srsToday();
+  return allIssues().filter(function(x){ return x.issue.srs.nextDue<=today; })
+    .sort(function(a,b){
+      if(a.issue.srs.nextDue!==b.issue.srs.nextDue) return a.issue.srs.nextDue<b.issue.srs.nextDue?-1:1;
+      return (a.issue.srs.level||0)-(b.issue.srs.level||0);
+    });
+}
+function srsTodayDone(){ return Number((state.srsLog||{})[srsToday()])||0; }
+function renderSrs(){
+  var card=document.getElementById("srsCard");
+  if(!card) return;
+  var due=srsDueList(), goal=Number(state.srsDailyGoal)||10, done=srsTodayDone();
+  var remaining=Math.max(0,goal-done);
+  var pct=Math.min(100,Math.round(done/goal*100));
+  var html='<h3>🔔 今日間隔複習</h3>';
+  if(done>=goal){
+    html+='<div>今天目標完成 '+done+'／'+goal+' 個，太棒了 ฅ^•ﻌ•^ฅ'+(due.length?' 還有 '+due.length+' 個到期，想加做也可以。':' 到期的都複習完了。')+'</div>';
+  }else if(due.length){
+    html+='<div>今天要複習 <b>'+Math.min(remaining,due.length)+' 個</b>（目標 '+goal+' 個，已完成 '+done+' 個，到期共 '+due.length+' 個）。新上傳的爭點明天開始排進來，記得就拉長間隔、不熟就明天再來。</div>';
+  }else{
+    html+='<div>今天沒有到期的爭點，已完成 '+done+'／'+goal+' 個。新上傳的爭點會自動排到明天複習。</div>';
+  }
+  html+='<div class="srs-progress"><i style="width:'+pct+'%"></i></div>';
+  if(due.length){
+    html+='<ol class="srs-due-list">'+due.slice(0,5).map(function(x){
+      return '<li>'+esc(x.issue.title||"未命名爭點")+'（'+esc(x.subject.name)+'／'+esc(x.section.name)+'）</li>';
+    }).join("")+'</ol>'+(due.length>5?'<div style="opacity:.75">…還有 '+(due.length-5)+' 個</div>':'');
+  }
+  html+='<div class="srs-row">'+
+    (due.length?'<button class="btn primary" type="button" id="srsStartBtn">開始今日複習</button>':'')+
+    '<label>每天目標 <select id="srsGoalSel" aria-label="每天複習目標">'+
+    [5,10,15,20,30].map(function(n){ return '<option value="'+n+'"'+(n===goal?' selected':'')+'>'+n+' 個</option>'; }).join("")+
+    '</select></label><span style="opacity:.75">間隔：1→3→7→14→30→60→90 天</span></div>';
+  card.innerHTML=html;
+  var start=document.getElementById("srsStartBtn");
+  if(start) start.addEventListener("click",srsStartReview);
+  var sel=document.getElementById("srsGoalSel");
+  if(sel) sel.addEventListener("change",function(){
+    state.srsDailyGoal=Number(sel.value)||10;
+    markDirty(); saveAll(false); renderSrs();
+    toast("每天複習目標改成 "+state.srsDailyGoal+" 個");
+  });
+}
+var srsQueue=[], srsPos=0;
+function srsStartReview(){
+  var due=srsDueList(), goal=Number(state.srsDailyGoal)||10, done=srsTodayDone();
+  var remaining=goal-done;
+  srsQueue=(remaining>0?due.slice(0,remaining):due).map(function(x){return x.issue.id;});
+  srsPos=0;
+  if(!srsQueue.length){ toast("今天沒有到期的爭點"); return; }
+  srsShowCard();
+}
+function srsShowCard(){
+  var old=document.getElementById("srsOverlay"); if(old) old.remove();
+  if(srsPos>=srsQueue.length){
+    renderSrs();
+    toast("今日複習完成 "+srsTodayDone()+"／"+state.srsDailyGoal+" 個 ฅ^•ﻌ•^ฅ");
+    return;
+  }
+  var found=findIssue(srsQueue[srsPos]);
+  if(!found){ srsPos++; srsShowCard(); return; }
+  var it=found.issue;
+  var ov=document.createElement("div"); ov.id="srsOverlay";
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px";
+  var answer=it.theories.map(function(t){
+    return "【"+(t.name||"未命名學說")+"】"+(t.thesis?"\n主旨："+t.thesis:"")+(t.judgment?"\n判決："+t.judgment:"")+(t.content?"\n"+t.content:"");
+  }).join("\n\n")||"（這張卡還沒有學說內容）";
+  ov.innerHTML='<div style="background:var(--surface);color:inherit;border-radius:16px;max-width:640px;width:100%;max-height:88dvh;overflow:auto;padding:20px">'+
+    '<div style="opacity:.75">間隔複習 '+(srsPos+1)+'／'+srsQueue.length+'・'+esc(found.subject.name)+'／'+esc(found.section.name)+'・熟練度 Lv'+(it.srs.level||0)+'</div>'+
+    '<h3 style="margin:10px 0 6px;font-size:1.3rem">'+esc(it.title||"未命名爭點")+'</h3>'+
+    (it.summary?'<div>'+esc(it.summary)+'</div>':'')+
+    '<div style="margin-top:10px;opacity:.85">先在心裡默念學說與推論，再看答案。</div>'+
+    '<div class="srs-answer" id="srsAnswer" hidden>'+esc(answer)+'</div>'+
+    '<div class="srs-row" id="srsBtnRow"><button class="btn primary" type="button" id="srsRevealBtn">看答案</button>'+
+    '<button class="btn" type="button" id="srsCloseBtn">先休息</button></div></div>';
+  document.body.appendChild(ov);
+  document.getElementById("srsCloseBtn").addEventListener("click",function(){ ov.remove(); renderSrs(); });
+  document.getElementById("srsRevealBtn").addEventListener("click",function(){
+    document.getElementById("srsAnswer").hidden=false;
+    var row=document.getElementById("srsBtnRow");
+    row.innerHTML='<button class="btn" type="button" id="srsBadBtn">😖 不熟，明天再來</button>'+
+      '<button class="btn primary" type="button" id="srsGoodBtn">✅ 記得，拉長間隔</button>';
+    document.getElementById("srsBadBtn").addEventListener("click",function(){ srsGrade(it,false); });
+    document.getElementById("srsGoodBtn").addEventListener("click",function(){ srsGrade(it,true); });
+  });
+}
+function srsGrade(it,remembered){
+  var today=srsToday();
+  if(remembered){
+    it.srs.level=Math.min(6,(it.srs.level||0)+1);
+    it.srs.nextDue=srsAddDays(today,SRS_INTERVALS[it.srs.level]);
+  }else{
+    it.srs.level=0;
+    it.srs.nextDue=srsAddDays(today,1);
+  }
+  it.srs.lastReviewedAt=today;
+  state.srsLog[today]=(Number(state.srsLog[today])||0)+1;
+  markDirty(); saveAll(false);
+  srsPos++;
+  srsShowCard();
+}
+
 function renderLibrary(){
-  renderStats(); renderChips(); renderHome();
+  renderStats(); renderChips(); renderHome(); renderSrs();
   var html = "";
   var anyShown = false;
   var navEntries = [];
