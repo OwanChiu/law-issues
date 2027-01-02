@@ -520,6 +520,10 @@ textarea{resize:vertical;line-height:1.65}
   .mao-panel{right:12px;left:12px;width:auto;height:min(72dvh,640px)}
 }
 
+
+.drag-handle{min-height:44px;padding:6px 12px;border:1px solid var(--border,#ccc);border-radius:999px;background:var(--surface,#fff);color:inherit;cursor:grab;touch-action:none;font-weight:700}
+.drag-handle:active{cursor:grabbing}
+.section-block.dragging{opacity:.55;outline:3px dashed #c0392b;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1021,8 +1025,8 @@ function renderLibrary(){
       if(searchQuery && !shown.length) return;
       subjHasMatch = true;
       navEntries.push({subject:subj,section:sec,issues:shown});
-      subjHtml += '<div class="section-block" id="sec-'+sec.id+'" data-section-id="'+sec.id+'"><div class="section-head">'+
-        "<h3>"+esc(sec.name)+'</h3><span class="count">'+sec.issues.length+" 個爭點</span>"+
+      subjHtml += '<div class="section-block" id="sec-'+sec.id+'" data-section-id="'+sec.id+'" data-subject-id="'+subj.id+'"><div class="section-head">'+
+        '<button class="drag-handle" type="button" data-drag-section="'+sec.id+'" aria-label="拖移環節" title="按住拖移環節">☰ 拖移</button><h3>'+esc(sec.name)+'</h3><span class="count">'+sec.issues.length+" 個爭點</span>"+
         '<span class="actions">'+
         '<button class="btn ghost small" type="button" data-act="add-issue" data-subject="'+subj.id+'" data-section="'+sec.id+'">＋ 爭點</button>'+
         '<button class="icon-btn" type="button" data-act="rename-section" data-id="'+sec.id+'" aria-label="重新命名環節">'+ICON.edit+"</button>"+
@@ -1050,6 +1054,7 @@ function renderLibrary(){
           '<span class="issue-actions">'+
           '<button class="btn small" type="button" data-act="quiz-issue" data-id="'+it.id+'">'+ICON.target+" 測驗</button>"+
           '<button class="btn small" type="button" data-act="edit-issue" data-id="'+it.id+'">'+ICON.edit+" 編輯</button>"+
+          '<button class="btn small" type="button" data-act="move-issue" data-id="'+it.id+'">移到環節</button>'+
           sortBtns("issue",it.id,realIndex,sec.issues.length)+
           '<button class="icon-btn danger" type="button" data-act="delete-issue" data-id="'+it.id+'" aria-label="刪除爭點">'+ICON.trash+"</button>"+
           "</span></div>"+
@@ -1335,6 +1340,7 @@ function handleLibraryAction(act,id,btn){
     case "add-issue": addIssue(btn.dataset.subject,btn.dataset.section); break;
     case "toggle-issue": expandedIssues[id] = !expandedIssues[id]; renderLibrary(); break;
     case "edit-issue": openEditor(id); break;
+    case "move-issue": moveIssueDialog(id); break;
     case "quiz-issue": startQuiz(id); break;
     case "rename-subject":
       subj = state.subjects.filter(function(s){ return s.id===id; })[0];
@@ -3756,13 +3762,45 @@ function maoSaveCard(text, question, btn){
     if(!ok){ toast("已取消存入，先核對再存"); return; }
   }
   var subjName = (card.subject || "").trim();
-  var subj = state.subjects.filter(function(x){ return x.name === subjName; })[0]
-    || state.subjects.filter(function(x){ return x.name === "民法"; })[0]
-    || state.subjects[0];
-  if(!subj){ toast("先新增一個科目"); return; }
   var secName = (card.section || "").trim() || "未分類";
-  var sec = subj.sections.filter(function(x){ return x.name === secName; })[0];
-  if(!sec){ sec = {id:uid(), name:secName, issues:[]}; subj.sections.push(sec); }
+  maoPickDestination(subjName, secName, function(subj, sec){ maoDoSave(card, question, btn, subj, sec); });
+  return;
+}
+function maoPickDestination(suggestSubj, suggestSec, cb){
+  var old=document.getElementById("maoDestOverlay"); if(old) old.remove();
+  var ov=document.createElement("div"); ov.id="maoDestOverlay";
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px";
+  var html='<div style="background:var(--surface,#fff);color:inherit;border-radius:16px;max-width:520px;width:100%;max-height:85dvh;overflow:auto;padding:18px">';
+  html+='<h3 style="margin:0 0 6px">存到哪個環節？</h3><p style="margin:0 0 12px;opacity:.75">學徒建議：'+esc(suggestSubj||"民法")+'／'+esc(suggestSec)+'</p>';
+  (state.subjects||[]).forEach(function(subj){
+    html+='<div style="font-weight:800;margin:12px 0 6px">'+esc(subj.name)+'</div>';
+    (subj.sections||[]).forEach(function(sec){
+      var sug=(subj.name===suggestSubj&&sec.name===suggestSec);
+      html+='<button type="button" data-dest-subj="'+subj.id+'" data-dest-sec="'+sec.id+'" style="display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 14px;border-radius:12px;border:'+(sug?'2px solid #c0392b':'1px solid #ccc')+';background:transparent;color:inherit;font-size:16px;cursor:pointer">'+esc(sec.name)+'（'+sec.issues.length+' 個爭點）'+(sug?'・學徒建議':'')+'</button>';
+    });
+    html+='<button type="button" data-dest-new="'+subj.id+'" style="display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 14px;border-radius:12px;border:1px dashed #999;background:transparent;color:inherit;font-size:16px;cursor:pointer">＋ 在'+esc(subj.name)+'新建環節…</button>';
+  });
+  html+='<button type="button" id="maoDestCancel" style="width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit">取消，不存了</button></div>';
+  ov.innerHTML=html; document.body.appendChild(ov);
+  ov.addEventListener("click",function(e){
+    if(e.target===ov||e.target.id==="maoDestCancel"){ ov.remove(); return; }
+    var b=e.target.closest?e.target.closest("[data-dest-sec],[data-dest-new]"):null;
+    if(!b) return;
+    if(b.hasAttribute("data-dest-new")){
+      var subj2=(state.subjects||[]).filter(function(x){return x.id===b.getAttribute("data-dest-new");})[0];
+      if(!subj2) return;
+      var name=window.prompt("新環節名稱", suggestSec);
+      if(!name||!name.trim()) return;
+      var sec2=subj2.sections.filter(function(x){return x.name===name.trim();})[0];
+      if(!sec2){ sec2={id:uid(),name:name.trim(),issues:[]}; subj2.sections.push(sec2); }
+      ov.remove(); cb(subj2,sec2); return;
+    }
+    var subj=(state.subjects||[]).filter(function(x){return x.id===b.getAttribute("data-dest-subj");})[0];
+    var sec=subj&&subj.sections.filter(function(x){return x.id===b.getAttribute("data-dest-sec");})[0];
+    if(subj&&sec){ ov.remove(); cb(subj,sec); }
+  });
+}
+function maoDoSave(card, question, btn, subj, sec){
   var title = (card.title || "").trim() || String(question || "").slice(0, 40) || "貓貓整理";
   var theories = card.theories.map(function(t, ti){
     var content = (t.content || "").trim();
@@ -3784,7 +3822,7 @@ function maoSaveCard(text, question, btn){
   saveAll(true);
   renderLibrary();
   if(btn){ btn.disabled = true; btn.textContent = "✅ 已存進爭點庫"; }
-  toast("已存成新爭點「" + title + "」");
+  toast("已存到「" + subj.name + "／" + sec.name + "」爭點「" + title + "」");
 }
 function maoSend(){
   if(maoBusy) return;
@@ -3846,6 +3884,75 @@ if(dirty){
   setTimeout(function(){ toast("已回復未儲存的草稿，改完記得按底部「儲存」"); },500);
 }else if(window.__SEED__ && !savedAt){
   setTimeout(function(){ toast("已載入檔案裡的資料，按底部「儲存」存到這台裝置"); },500);
+}
+
+/* 環節拖移排序：按住 ☰ 拖移，手機電腦都可用 */
+(function(){
+  var dragEl=null, subjId="";
+  document.addEventListener("pointerdown",function(e){
+    var h=e.target.closest?e.target.closest("[data-drag-section]"):null;
+    if(!h) return;
+    dragEl=document.getElementById("sec-"+h.getAttribute("data-drag-section"));
+    if(!dragEl) return;
+    subjId=dragEl.getAttribute("data-subject-id")||"";
+    dragEl.classList.add("dragging");
+    e.preventDefault();
+  });
+  document.addEventListener("pointermove",function(e){
+    if(!dragEl) return;
+    e.preventDefault();
+    var el=document.elementFromPoint(e.clientX,e.clientY);
+    var over=el&&el.closest?el.closest(".section-block"):null;
+    if(!over||over===dragEl||over.getAttribute("data-subject-id")!==subjId) return;
+    var r=over.getBoundingClientRect();
+    if(e.clientY < r.top + r.height/2) over.parentNode.insertBefore(dragEl,over);
+    else over.parentNode.insertBefore(dragEl,over.nextSibling);
+    dragEl.scrollIntoView({block:"nearest"});
+  },{passive:false});
+  function endDrag(){
+    if(!dragEl) return;
+    dragEl.classList.remove("dragging");
+    var subj=(state.subjects||[]).filter(function(x){return x.id===subjId;})[0];
+    if(subj){
+      var order=[].slice.call(document.querySelectorAll('.section-block[data-subject-id="'+subjId+'"]')).map(function(x){return x.getAttribute("data-section-id");});
+      subj.sections.sort(function(a,b){return order.indexOf(a.id)-order.indexOf(b.id);});
+      markDirty(); renderLibrary(); toast("環節順序已移動，記得按儲存");
+    }
+    dragEl=null;
+  }
+  document.addEventListener("pointerup",endDrag);
+  document.addEventListener("pointercancel",endDrag);
+})();
+
+function moveIssueDialog(issueId){
+  var x=findIssue(issueId); if(!x) return;
+  var old=document.getElementById("moveIssueOverlay"); if(old) old.remove();
+  var ov=document.createElement("div"); ov.id="moveIssueOverlay";
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
+  var html='<div style="background:var(--surface,#fff);color:inherit;border-radius:16px;max-width:520px;width:100%;max-height:85dvh;overflow:auto;padding:18px">';
+  html+='<h3 style="margin:0 0 6px">把「'+esc(x.issue.title||"未命名爭點")+'」移到哪個環節？</h3>';
+  html+='<p style="margin:0 0 12px;opacity:.75">目前在 '+esc(x.subject.name)+'／'+esc(x.section.name)+'</p>';
+  (state.subjects||[]).forEach(function(subj){
+    html+='<div style="font-weight:800;margin:12px 0 6px">'+esc(subj.name)+'</div>';
+    (subj.sections||[]).forEach(function(sec){
+      var cur=sec.id===x.section.id;
+      html+='<button type="button" data-move-to="'+sec.id+'" '+(cur?'disabled':'')+' style="display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit;font-size:16px;'+(cur?'opacity:.45':'cursor:pointer')+'">'+esc(sec.name)+'（'+sec.issues.length+' 個爭點）'+(cur?'・目前位置':'')+'</button>';
+    });
+  });
+  html+='<button type="button" id="moveIssueCancel" style="width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit">取消</button></div>';
+  ov.innerHTML=html; document.body.appendChild(ov);
+  ov.addEventListener("click",function(e){
+    if(e.target===ov||e.target.id==="moveIssueCancel"){ ov.remove(); return; }
+    var b=e.target.closest?e.target.closest("[data-move-to]"):null;
+    if(!b||b.disabled) return;
+    var dest=findSubjectOfSection(b.getAttribute("data-move-to"));
+    if(!dest) return;
+    x.section.issues=x.section.issues.filter(function(it){return it.id!==issueId;});
+    dest.section.issues.push(x.issue);
+    ov.remove(); markDirty(); renderLibrary();
+    toast("已移到「"+dest.subject.name+"／"+dest.section.name+"」，記得按儲存");
+    setTimeout(function(){ var el=document.getElementById("issue-"+issueId); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },60);
+  });
 }
 </script>
 </body>
