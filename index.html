@@ -585,6 +585,7 @@ textarea{resize:vertical;line-height:1.65}
 
       <div class="home-hero" id="homeHero" aria-label="考試倒數與每日詩詞"></div>
       <div class="srs-card" id="srsCard" aria-label="間隔複習提醒"></div>
+      <div class="usage-card" id="trashCard" aria-label="回收桶與版本回復"></div>
       <div class="usage-card" id="usageCard" aria-label="每日使用時間統計"></div>
       <div class="tools-card" aria-label="法條查詢與 Gemini 設定">
         <h3>⚖️ 法條查詢</h3>
@@ -726,7 +727,7 @@ function seedState(){
   };
 }
 function normalize(raw){
-  var out = {subjects:[],records:[],srsDailyGoal:10,srsLog:{},srsInitialized:false};
+  var out = {subjects:[],records:[],srsDailyGoal:10,srsLog:{},srsInitialized:false,trash:[]};
   if(!raw || typeof raw!=="object") return seedState();
   var subs = Array.isArray(raw.subjects)?raw.subjects:[];
   var seenIssueIds={}, seenIssueSigs={};
@@ -748,9 +749,8 @@ function normalize(raw){
             judgment:String(t.judgment||""),content:String(t.content||""),flagged:!!t.flagged
           });
         });
-        var sig=JSON.stringify([issue.title,issue.summary,issue.theories.map(function(t){return [t.name,t.thesis,t.judgment,t.content];})]);
-        if(seenIssueIds[issue.id] || (issue.title && seenIssueSigs[sig])) return;
-        seenIssueIds[issue.id]=1; if(issue.title) seenIssueSigs[sig]=1;
+        if(seenIssueIds[issue.id]) return;
+        seenIssueIds[issue.id]=1;
         section.issues.push(issue);
       });
       subj.sections.push(section);
@@ -770,6 +770,7 @@ function normalize(raw){
   out.srsDailyGoal = [5,10,15,20,30].indexOf(Number(raw.srsDailyGoal))>=0 ? Number(raw.srsDailyGoal) : 10;
   out.srsLog = (raw.srsLog && typeof raw.srsLog==="object" && !Array.isArray(raw.srsLog)) ? raw.srsLog : {};
   out.srsInitialized = !!raw.srsInitialized;
+  out.trash = Array.isArray(raw.trash) ? raw.trash.filter(function(t){return t&&typeof t==="object";}).slice(0,200) : [];
   if(!out.subjects.length) out.subjects = seedState().subjects;
   return out;
 }
@@ -821,6 +822,8 @@ function markDirty(){
   persistDraft(false);
 }
 function saveAll(showToast){
+  var prevMain=readJSON(MAIN_KEY);
+  if(prevMain&&prevMain.state&&typeof pushSnapshot==="function") pushSnapshot(prevMain.state,"儲存前自動備份");
   savedAt = Date.now();
   dirty = false;
   var ok = writeJSON(MAIN_KEY,{state:state,savedAt:savedAt});
@@ -1011,6 +1014,114 @@ function theoryView(t,i){
   return '<div class="theory-view"><h4><span class="idx">'+(i+1)+"</span>"+esc(t.name||"未命名學說")+"</h4>"+body+"</div>";
 }
 
+
+/* ================= 回收桶與版本回復 ================= */
+var SNAP_KEY="fakedian.snapshots.v1";
+function issueCountOf(st){
+  var n=0; ((st&&st.subjects)||[]).forEach(function(s){ (s.sections||[]).forEach(function(sec){ n+=(sec.issues||[]).length; }); });
+  return n;
+}
+function loadSnapshots(){ var v=readJSON(SNAP_KEY); return Array.isArray(v)?v:[]; }
+function pushSnapshot(st,label){
+  if(!st || !st.subjects) return;
+  var snaps=loadSnapshots();
+  var sig=JSON.stringify(st.subjects);
+  if(snaps.length && JSON.stringify(snaps[0].state.subjects)===sig) return;
+  snaps.unshift({at:Date.now(),label:label||"自動備份",issues:issueCountOf(st),state:st});
+  writeJSON(SNAP_KEY,snaps.slice(0,10));
+}
+(function seedSnapshots(){
+  var main=readJSON(MAIN_KEY), draft=readJSON(DRAFT_KEY);
+  if(main&&main.state) pushSnapshot(main.state,"儲存版備份");
+  if(draft&&draft.state) pushSnapshot(draft.state,"草稿版備份");
+})();
+function trashPush(entry){
+  if(!Array.isArray(state.trash)) state.trash=[];
+  entry.id=uid(); entry.at=Date.now();
+  state.trash.unshift(entry);
+  state.trash=state.trash.slice(0,200);
+}
+function renderTrash(){
+  var card=document.getElementById("trashCard"); if(!card) return;
+  var n=(state.trash||[]).length, snaps=loadSnapshots();
+  card.innerHTML='<h3>🗑 回收桶與版本回復</h3><div>刪掉的爭點、環節、科目會先進回收桶，可以救回來；每次儲存前也會自動備份上一版（保留最近 10 版）。目前回收桶 '+n+' 項，版本備份 '+snaps.length+' 版。</div>'+
+    '<div class="srs-row"><button class="btn primary" type="button" id="trashOpenBtn">打開回收桶／回復版本</button></div>';
+  document.getElementById("trashOpenBtn").addEventListener("click",openTrashDialog);
+}
+function openTrashDialog(){
+  var old=document.getElementById("trashOverlay"); if(old) old.remove();
+  var ov=document.createElement("div"); ov.id="trashOverlay";
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10002;display:flex;align-items:center;justify-content:center;padding:16px";
+  var snaps=loadSnapshots();
+  var html='<div style="background:var(--surface);color:inherit;border-radius:16px;max-width:640px;width:100%;max-height:88dvh;overflow:auto;padding:20px">';
+  html+='<h3 style="margin:0 0 8px">🗑 回收桶（'+(state.trash||[]).length+' 項）</h3>';
+  if(!(state.trash||[]).length) html+='<p style="opacity:.75">回收桶是空的。之後刪掉的東西會先放在這裡。</p>';
+  (state.trash||[]).forEach(function(t,i){
+    var name=t.kind==="issue"?(t.issue&&t.issue.title||"未命名爭點"):t.kind==="section"?(t.section&&t.section.name||"未命名環節"):(t.subject&&t.subject.name||"未命名科目");
+    var where=[t.subjectName,t.sectionName].filter(Boolean).join("／");
+    html+='<div style="display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div style="flex:1"><b>'+esc(name)+'</b><br><span style="opacity:.75">'+esc(t.kind==="issue"?"爭點":t.kind==="section"?"環節":"科目")+(where?"・原位置 "+esc(where):"")+'・'+new Date(t.at).toLocaleString("zh-TW")+'</span></div>'+
+      '<button class="btn primary small" type="button" data-trash-restore="'+i+'">回復</button>'+
+      '<button class="btn small" type="button" data-trash-purge="'+i+'">永久刪除</button></div>';
+  });
+  html+='<h3 style="margin:18px 0 8px">⏪ 版本備份（'+snaps.length+' 版）</h3>';
+  html+='<p style="opacity:.75;margin:0 0 8px">回復整版會把目前資料換成那一版；回復前咪會先把目前這版也備份起來，不會弄丟。</p>';
+  if(!snaps.length) html+='<p style="opacity:.75">還沒有版本備份，儲存一次之後就會開始留。</p>';
+  snaps.forEach(function(sn,i){
+    html+='<div style="display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div style="flex:1"><b>'+esc(sn.label||"自動備份")+'</b><br><span style="opacity:.75">'+new Date(sn.at).toLocaleString("zh-TW")+'・共 '+sn.issues+' 個爭點</span></div>'+
+      '<button class="btn primary small" type="button" data-snap-restore="'+i+'">回復這一版</button></div>';
+  });
+  html+='<button class="btn" type="button" id="trashCloseBtn" style="width:100%;margin-top:14px">關閉</button></div>';
+  ov.innerHTML=html; document.body.appendChild(ov);
+  document.getElementById("trashCloseBtn").addEventListener("click",function(){ ov.remove(); });
+  ov.addEventListener("click",function(e){
+    if(e.target===ov){ ov.remove(); return; }
+    var rb=e.target.closest?e.target.closest("[data-trash-restore]"):null;
+    var pb=e.target.closest?e.target.closest("[data-trash-purge]"):null;
+    var sb=e.target.closest?e.target.closest("[data-snap-restore]"):null;
+    if(rb){ restoreTrash(Number(rb.getAttribute("data-trash-restore"))); ov.remove(); }
+    else if(pb){
+      if(window.confirm("永久刪除這一項？刪了就救不回來。")){
+        state.trash.splice(Number(pb.getAttribute("data-trash-purge")),1);
+        markDirty(); saveAll(false); renderLibrary(); ov.remove(); openTrashDialog();
+      }
+    }else if(sb){
+      var sn=loadSnapshots()[Number(sb.getAttribute("data-snap-restore"))];
+      if(sn && window.confirm("把整份資料回復成「"+sn.label+"」（"+sn.issues+" 個爭點）？目前這版會先自動備份。")){
+        pushSnapshot(state,"回復前的目前版本");
+        state=normalize(JSON.parse(JSON.stringify(sn.state)));
+        markDirty(); saveAll(false); renderLibrary(); ov.remove();
+        toast("已回復成那一版，共 "+issueCountOf(state)+" 個爭點，記得檢查後按儲存");
+      }
+    }
+  });
+}
+function restoreTrash(idx){
+  var t=(state.trash||[])[idx]; if(!t) return;
+  if(t.kind==="issue" && t.issue){
+    var subj=state.subjects.filter(function(s){return s.name===t.subjectName;})[0]||state.subjects[0];
+    if(!subj){ subj={id:uid(),name:t.subjectName||"民法",sections:[]}; state.subjects.push(subj); }
+    var sec=subj.sections.filter(function(s){return s.name===t.sectionName;})[0];
+    if(!sec){ sec={id:uid(),name:t.sectionName||"未分類",intro:"",issues:[]}; subj.sections.push(sec); }
+    var issue=JSON.parse(JSON.stringify(t.issue));
+    if(findIssue(issue.id)) issue.id=uid();
+    sec.issues.push(issue);
+    expandedIssues[issue.id]=true;
+  }else if(t.kind==="section" && t.section){
+    var subj2=state.subjects.filter(function(s){return s.name===t.subjectName;})[0]||state.subjects[0];
+    if(!subj2){ subj2={id:uid(),name:t.subjectName||"民法",sections:[]}; state.subjects.push(subj2); }
+    var sec2=JSON.parse(JSON.stringify(t.section)); sec2.id=uid();
+    (sec2.issues||[]).forEach(function(it){ if(findIssue(it.id)) it.id=uid(); });
+    subj2.sections.push(sec2);
+  }else if(t.kind==="subject" && t.subject){
+    var subj3=JSON.parse(JSON.stringify(t.subject)); subj3.id=uid();
+    (subj3.sections||[]).forEach(function(sec){ sec.id=uid(); (sec.issues||[]).forEach(function(it){ if(findIssue(it.id)) it.id=uid(); }); });
+    state.subjects.push(subj3);
+  }else return;
+  state.trash.splice(idx,1);
+  markDirty(); saveAll(false); renderLibrary();
+  toast("已回復，記得按底部儲存");
+}
+
 /* ================= 間隔複習（SRS） ================= */
 var SRS_INTERVALS = [1,3,7,14,30,60,90];
 function srsToday(){
@@ -1148,7 +1259,7 @@ function srsGrade(it,remembered){
 }
 
 function renderLibrary(){
-  renderStats(); renderChips(); renderHome(); renderSrs();
+  renderStats(); renderChips(); renderHome(); renderSrs(); renderTrash();
   var html = "";
   var anyShown = false;
   var navEntries = [];
@@ -1497,10 +1608,11 @@ function handleLibraryAction(act,id,btn){
       confirmDialog("刪除科目「"+subj.name+"」？",
         "底下 "+subj.sections.length+" 個環節、"+n+" 個爭點會一起刪除。刪除後要按底部儲存才會正式存檔，刪錯可以先不要儲存、重新整理頁面回復。",
         "刪除科目",function(){
+          trashPush({kind:"subject",subjectName:subj.name,subject:JSON.parse(JSON.stringify(subj))});
           state.subjects = state.subjects.filter(function(s){ return s.id!==id; });
           if(!state.subjects.length) state.subjects = seedState().subjects;
           if(filterSubjectId===id) filterSubjectId = "all";
-          markDirty(); renderLibrary(); toast("已刪除科目");
+          markDirty(); renderLibrary(); toast("已刪除科目，可在回收桶回復");
         });
       break;
     case "subject-up": if(moveIn(state.subjects,id,-1)){ markDirty(); renderLibrary(); } break;
@@ -1518,8 +1630,9 @@ function handleLibraryAction(act,id,btn){
       confirmDialog("刪除環節「"+x.section.name+"」？",
         "底下 "+x.section.issues.length+" 個爭點會一起刪除。刪錯可以先不要儲存、重新整理頁面回復。",
         "刪除環節",function(){
+          trashPush({kind:"section",subjectName:x.subject.name,sectionName:x.section.name,section:JSON.parse(JSON.stringify(x.section))});
           x.subject.sections = x.subject.sections.filter(function(s){ return s.id!==id; });
-          markDirty(); renderLibrary(); toast("已刪除環節");
+          markDirty(); renderLibrary(); toast("已刪除環節，可在回收桶回復");
         });
       break;
     case "section-up":
@@ -1534,8 +1647,9 @@ function handleLibraryAction(act,id,btn){
       confirmDialog("刪除爭點「"+(x.issue.title||"未命名爭點")+"」？",
         "底下 "+x.issue.theories.length+" 個學說會一起刪除。刪錯可以先不要儲存、重新整理頁面回復。",
         "刪除爭點",function(){
+          trashPush({kind:"issue",subjectName:x.subject.name,sectionName:x.section.name,issue:JSON.parse(JSON.stringify(x.issue))});
           x.section.issues = x.section.issues.filter(function(i){ return i.id!==id; });
-          markDirty(); renderLibrary(); toast("已刪除爭點");
+          markDirty(); renderLibrary(); toast("已刪除爭點，可在回收桶回復");
         });
       break;
     case "issue-up":
