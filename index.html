@@ -830,6 +830,7 @@ function saveAll(showToast){
   writeJSON(DRAFT_KEY,{state:state,dirty:false,savedAt:savedAt,draftAt:savedAt});
   draftAt = savedAt;
   renderSaveStatus();
+  if(typeof cloudPush==="function") cloudPush();
   if(showToast !== false) toast(ok ? "已儲存 "+nowTime(savedAt) : "儲存失敗：瀏覽器空間不足，請先匯出 JSON");
   return ok;
 }
@@ -847,6 +848,48 @@ function renderSaveStatus(){
     sub.textContent = "資料保存在這台裝置";
   }
 }
+
+/* ================= 主爭點庫雲端同步（防覆蓋） ================= */
+var CLOUD_URL = "https://kvdb.io/23AKFmUNo727ALLEvMhKww/law-issues-fea5c3f755c551490231c49343d2762d";
+var cloudBusy=false, cloudLastPull=0;
+function cloudIssueCount(st){ var n=0; ((st&&st.subjects)||[]).forEach(function(x){ (x.sections||[]).forEach(function(sec){ n+=(sec.issues||[]).length; }); }); return n; }
+function cloudStatus(msg){ var el=document.getElementById("saveSub"); if(el) el.textContent=msg; }
+function cloudPush(){
+  if(cloudBusy || !savedAt) return;
+  cloudBusy=true;
+  fetch(CLOUD_URL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({state:state,savedAt:savedAt}),keepalive:true})
+    .then(function(r){ if(r.ok) cloudStatus("已自動同步到雲端 "+nowTime(savedAt)+"（"+cloudIssueCount(state)+" 個爭點）"); })
+    .catch(function(){ cloudStatus("離線中，資料保留在本機，連網後自動同步"); })
+    .then(function(){ cloudBusy=false; });
+}
+function cloudPull(){
+  if(cloudBusy || dirty) return;
+  cloudBusy=true; cloudLastPull=Date.now();
+  fetch(CLOUD_URL+"?t="+Date.now()).then(function(r){ return r.ok?r.json():null; })
+  .then(function(data){
+    cloudBusy=false;
+    if(!data || !data.state){ if(savedAt) cloudPush(); return; }
+    var localN=cloudIssueCount(state), cloudN=cloudIssueCount(data.state);
+    var localT=savedAt||0, cloudT=data.savedAt||0;
+    /* 防覆蓋：本機爭點明顯較多時，絕不拉舊雲端蓋掉，改推本機 */
+    if(localN>cloudN){ cloudStatus("本機 "+localN+" 個爭點較雲端 "+cloudN+" 個多，已保留本機並推送"); cloudPush(); return; }
+    if(cloudT>localT || cloudN>localN){
+      if(typeof pushSnapshot==="function") pushSnapshot(state,"雲端同步拉取前備份");
+      state=normalize(data.state); savedAt=cloudT; dirty=false;
+      writeJSON(MAIN_KEY,{state:state,savedAt:savedAt});
+      writeJSON(DRAFT_KEY,{state:state,dirty:false,savedAt:savedAt,draftAt:savedAt});
+      draftAt=savedAt;
+      if(typeof renderLibrary==="function") renderLibrary();
+      renderSaveStatus();
+      cloudStatus("已同步其他裝置的爭點 "+nowTime(savedAt)+"（"+cloudN+" 個爭點）");
+      toast("已同步其他裝置的爭點（"+cloudN+" 個）");
+    }else if(localT>cloudT){ cloudPush(); }
+    else cloudStatus("雲端已同步（"+localN+" 個爭點）");
+  }).catch(function(){ cloudBusy=false; cloudStatus("離線中，資料保留在本機"); });
+}
+setInterval(cloudPull,30000);
+document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") cloudPull(); });
+window.addEventListener("online",cloudPull);
 
 /* ================= 查詢 ================= */
 function allIssues(){
@@ -3688,6 +3731,7 @@ maoEl("maoInput").addEventListener("keydown", function(e){
 
 renderLibrary();
 renderSaveStatus();
+cloudPull();
 if(dirty){
   setTimeout(function(){ toast("已回復未儲存的草稿，改完記得按底部「儲存」"); },500);
 }else if(window.__SEED__ && !savedAt){
