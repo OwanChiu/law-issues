@@ -1068,7 +1068,8 @@ function openTrashDialog(){
   if(!snaps.length) html+='<p style="opacity:.75">還沒有版本備份，儲存一次之後就會開始留。</p>';
   snaps.forEach(function(sn,i){
     html+='<div style="display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div style="flex:1"><b>'+esc(sn.label||"自動備份")+'</b><br><span style="opacity:.75">'+new Date(sn.at).toLocaleString("zh-TW")+'・共 '+sn.issues+' 個爭點</span></div>'+
-      '<button class="btn primary small" type="button" data-snap-restore="'+i+'">回復這一版</button></div>';
+      '<button class="btn small" type="button" data-snap-pick="'+i+'">挑幾張回復</button>'+
+      '<button class="btn primary small" type="button" data-snap-restore="'+i+'">回復整版</button></div>';
   });
   html+='<button class="btn" type="button" id="trashCloseBtn" style="width:100%;margin-top:14px">關閉</button></div>';
   ov.innerHTML=html; document.body.appendChild(ov);
@@ -1078,12 +1079,16 @@ function openTrashDialog(){
     var rb=e.target.closest?e.target.closest("[data-trash-restore]"):null;
     var pb=e.target.closest?e.target.closest("[data-trash-purge]"):null;
     var sb=e.target.closest?e.target.closest("[data-snap-restore]"):null;
+    var pk=e.target.closest?e.target.closest("[data-snap-pick]"):null;
     if(rb){ restoreTrash(Number(rb.getAttribute("data-trash-restore"))); ov.remove(); }
     else if(pb){
       if(window.confirm("永久刪除這一項？刪了就救不回來。")){
         state.trash.splice(Number(pb.getAttribute("data-trash-purge")),1);
         markDirty(); saveAll(false); renderLibrary(); ov.remove(); openTrashDialog();
       }
+    }else if(pk){
+      var sn2=loadSnapshots()[Number(pk.getAttribute("data-snap-pick"))];
+      if(sn2){ ov.remove(); openSnapshotPick(sn2); }
     }else if(sb){
       var sn=loadSnapshots()[Number(sb.getAttribute("data-snap-restore"))];
       if(sn && window.confirm("把整份資料回復成「"+sn.label+"」（"+sn.issues+" 個爭點）？目前這版會先自動備份。")){
@@ -1095,6 +1100,62 @@ function openTrashDialog(){
     }
   });
 }
+
+function openSnapshotPick(sn){
+  var old=document.getElementById("snapPickOverlay"); if(old) old.remove();
+  var currentIds={}, currentTitleSec={};
+  allIssues().forEach(function(x){
+    currentIds[x.issue.id]=1;
+    currentTitleSec[(x.issue.title||"")+"|"+x.section.name]=1;
+  });
+  var items=[];
+  ((sn.state&&sn.state.subjects)||[]).forEach(function(subj){
+    (subj.sections||[]).forEach(function(sec){
+      (sec.issues||[]).forEach(function(it){
+        var missing=!currentIds[it.id] && !currentTitleSec[(it.title||"")+"|"+sec.name];
+        items.push({subjName:subj.name,secName:sec.name,issue:it,missing:missing});
+      });
+    });
+  });
+  var ov=document.createElement("div"); ov.id="snapPickOverlay";
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10003;display:flex;align-items:center;justify-content:center;padding:16px";
+  var missingCount=items.filter(function(x){return x.missing;}).length;
+  var html='<div style="background:var(--surface);color:inherit;border-radius:16px;max-width:640px;width:100%;max-height:88dvh;overflow:auto;padding:20px">';
+  html+='<h3 style="margin:0 0 8px">挑幾張回復</h3><p style="opacity:.75;margin:0 0 10px">這一版共 '+items.length+' 個爭點，其中 '+missingCount+' 個目前不在爭點庫裡（已預先勾選）。勾你要救回來的就好，其他不動。</p>';
+  html+='<div class="srs-row"><button class="btn small" type="button" id="snapPickMissing">只勾不見的</button><button class="btn small" type="button" id="snapPickAll">全勾</button><button class="btn small" type="button" id="snapPickNone">全不勾</button></div>';
+  items.forEach(function(x,i){
+    html+='<label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;cursor:pointer">'+
+      '<input type="checkbox" data-pick-idx="'+i+'" '+(x.missing?'checked':'')+' style="width:20px;height:20px;margin-top:2px">'+
+      '<span style="flex:1"><b>'+esc(x.issue.title||"未命名爭點")+'</b>'+(x.missing?' <span style="color:#c0392b">・目前不見了</span>':'')+
+      '<br><span style="opacity:.75">'+esc(x.subjName)+'／'+esc(x.secName)+'・'+(x.issue.theories||[]).length+' 個學說</span></span></label>';
+  });
+  html+='<div class="srs-row"><button class="btn primary" type="button" id="snapPickGo" style="flex:1">回復勾選的</button><button class="btn" type="button" id="snapPickCancel">取消</button></div></div>';
+  ov.innerHTML=html; document.body.appendChild(ov);
+  function setChecks(fn){ ov.querySelectorAll("[data-pick-idx]").forEach(function(cb){ cb.checked=fn(items[Number(cb.getAttribute("data-pick-idx"))]); }); }
+  document.getElementById("snapPickMissing").addEventListener("click",function(){ setChecks(function(x){return x.missing;}); });
+  document.getElementById("snapPickAll").addEventListener("click",function(){ setChecks(function(){return true;}); });
+  document.getElementById("snapPickNone").addEventListener("click",function(){ setChecks(function(){return false;}); });
+  document.getElementById("snapPickCancel").addEventListener("click",function(){ ov.remove(); });
+  ov.addEventListener("click",function(e){ if(e.target===ov) ov.remove(); });
+  document.getElementById("snapPickGo").addEventListener("click",function(){
+    var chosen=[];
+    ov.querySelectorAll("[data-pick-idx]:checked").forEach(function(cb){ chosen.push(items[Number(cb.getAttribute("data-pick-idx"))]); });
+    if(!chosen.length){ toast("還沒有勾任何一張"); return; }
+    pushSnapshot(state,"挑選回復前的目前版本");
+    chosen.forEach(function(x){
+      var subj=state.subjects.filter(function(s){return s.name===x.subjName;})[0];
+      if(!subj){ subj={id:uid(),name:x.subjName,sections:[]}; state.subjects.push(subj); }
+      var sec=subj.sections.filter(function(s){return s.name===x.secName;})[0];
+      if(!sec){ sec={id:uid(),name:x.secName,intro:"",issues:[]}; subj.sections.push(sec); }
+      var issue=JSON.parse(JSON.stringify(x.issue));
+      if(findIssue(issue.id)) issue.id=uid();
+      sec.issues.push(issue);
+    });
+    markDirty(); saveAll(false); renderLibrary(); ov.remove();
+    toast("已回復 "+chosen.length+" 張爭點，檢查後記得按儲存");
+  });
+}
+
 function restoreTrash(idx){
   var t=(state.trash||[])[idx]; if(!t) return;
   if(t.kind==="issue" && t.issue){
