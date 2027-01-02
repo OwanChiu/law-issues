@@ -849,43 +849,145 @@ function renderSaveStatus(){
   }
 }
 
-/* ================= 主爭點庫雲端同步（防覆蓋） ================= */
+/* ================= 主爭點庫雲端同步（防覆蓋、分段上傳） =================
+   kvdb.io 單一 value 官方上限 16KB，且 fetch keepalive 會擋下 >64KB 的 body，
+   爭點庫 JSON 遠超過，故切成每段 <12KB 分段存，manifest 最後寫入當commit點。 */
 var CLOUD_URL = "https://kvdb.io/23AKFmUNo727ALLEvMhKww/law-issues-fea5c3f755c551490231c49343d2762d";
-var cloudBusy=false, cloudLastPull=0;
+var cloudBusy=false, cloudLastPull=0, cloudPushPending=false;
 function cloudIssueCount(st){ var n=0; ((st&&st.subjects)||[]).forEach(function(x){ (x.sections||[]).forEach(function(sec){ n+=(sec.issues||[]).length; }); }); return n; }
 function cloudStatus(msg){ var el=document.getElementById("saveSub"); if(el) el.textContent=msg; }
+function cloudHash(str){ var h=5381; for(var i=0;i<str.length;i++){ h=((h<<5)+h+str.charCodeAt(i))|0; } return String(h>>>0); }
+function cloudSplit(str){
+  var chunks=[], cur="", bytes=0;
+  for(var i=0;i<str.length;i++){
+    var c=str.charCodeAt(i), b=c<128?1:(c<2048?2:3);
+    if(bytes+b>12000 && cur){ chunks.push(cur); cur=""; bytes=0; }
+    cur+=str[i]; bytes+=b;
+  }
+  if(cur || !chunks.length) chunks.push(cur);
+  return chunks;
+}
+function cloudErrText(e){
+  if(e && e.httpStatus) return "HTTP "+e.httpStatus;
+  return (e && e.name ? e.name : "網路錯誤");
+}
+function cloudPutValue(url,body,ctype){
+  var attempt=0;
+  function tryOnce(){
+    attempt++;
+    return fetch(url,{method:"PUT",headers:{"Content-Type":ctype},body:body}).then(function(r){
+      if(r.ok) return true;
+      var e=new Error("PUT failed"); e.httpStatus=r.status; throw e;
+    }).catch(function(e){
+      if(attempt<3 && !e.httpStatus) return new Promise(function(res){ setTimeout(res,800*attempt); }).then(tryOnce);
+      throw e;
+    });
+  }
+  return tryOnce();
+}
+function cloudPutJSON(base,obj,meta){
+  var str=JSON.stringify(obj), chunks=cloudSplit(str), i=0;
+  function next(){
+    if(i>=chunks.length){
+      var manifest={v:2,savedAt:(meta&&meta.savedAt)||Date.now(),issues:(meta&&meta.issues)||0,
+        chunks:chunks.length,chars:str.length,hash:cloudHash(str)};
+      return cloudPutValue(base,JSON.stringify(manifest),"application/json");
+    }
+    var batch=[];
+    for(var k=0;k<6 && i<chunks.length;k++,i++){
+      (function(idx){ batch.push(cloudPutValue(base+"-c"+idx,chunks[idx],"text/plain;charset=utf-8")); })(i);
+    }
+    return Promise.all(batch).then(next);
+  }
+  return next();
+}
+function cloudFetchManifest(base){
+  return fetch(base+"?t="+Date.now()).then(function(r){
+    if(r.status===404) return null;
+    if(!r.ok){ var e=new Error("GET failed"); e.httpStatus=r.status; throw e; }
+    return r.text();
+  }).then(function(txt){
+    if(txt===null || txt==="") return null;
+    var data;
+    try{ data=JSON.parse(txt); }catch(e){ return null; }
+    if(data && data.state) return {legacy:data,savedAt:data.savedAt||0,issues:cloudIssueCount(data.state)};
+    if(data && data.v===2) return data;
+    return null;
+  });
+}
+function cloudGetJSON(base,manifest){
+  if(manifest.legacy) return Promise.resolve(manifest.legacy);
+  var parts=new Array(manifest.chunks), done=0;
+  return new Promise(function(resolve,reject){
+    if(!manifest.chunks){ reject(new Error("empty manifest")); return; }
+    for(var i=0;i<manifest.chunks;i++)(function(idx){
+      fetch(base+"-c"+idx+"?t="+Date.now()).then(function(r){
+        if(!r.ok){ var e=new Error("chunk GET failed"); e.httpStatus=r.status; throw e; }
+        return r.text();
+      }).then(function(txt){
+        parts[idx]=txt;
+        if(++done===manifest.chunks){
+          var str=parts.join("");
+          if(str.length!==manifest.chars || cloudHash(str)!==String(manifest.hash)){
+            reject(new Error("checksum mismatch")); return;
+          }
+          try{ resolve(JSON.parse(str)); }catch(e){ reject(e); }
+        }
+      }).catch(reject);
+    })(i);
+  });
+}
 function cloudPush(){
-  if(cloudBusy || !savedAt) return;
+  if(!savedAt) return;
+  if(cloudBusy){ cloudPushPending=true; return; }
   cloudBusy=true;
-  fetch(CLOUD_URL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({state:state,savedAt:savedAt}),keepalive:true})
-    .then(function(r){ if(r.ok) cloudStatus("已自動同步到雲端 "+nowTime(savedAt)+"（"+cloudIssueCount(state)+" 個爭點）"); })
-    .catch(function(){ cloudStatus("離線中，資料保留在本機，連網後自動同步"); })
-    .then(function(){ cloudBusy=false; });
+  var pushAt=savedAt, pushState=state;
+  cloudStatus("同步上傳中…（"+cloudIssueCount(pushState)+" 個爭點）");
+  cloudPutJSON(CLOUD_URL,{state:pushState,savedAt:pushAt},{savedAt:pushAt,issues:cloudIssueCount(pushState)})
+    .then(function(){ cloudStatus("已自動同步到雲端 "+nowTime(pushAt)+"（"+cloudIssueCount(pushState)+" 個爭點）"); })
+    .catch(function(e){ cloudStatus("同步失敗（"+cloudErrText(e)+"）：資料保留在本機，按「儲存」重試"); })
+    .then(function(){
+      cloudBusy=false;
+      if(cloudPushPending){ cloudPushPending=false; cloudPush(); }
+    });
 }
 function cloudPull(){
   if(cloudBusy || dirty) return;
   cloudBusy=true; cloudLastPull=Date.now();
-  fetch(CLOUD_URL+"?t="+Date.now()).then(function(r){ return r.ok?r.json():null; })
-  .then(function(data){
-    cloudBusy=false;
-    if(!data || !data.state){ if(savedAt) cloudPush(); return; }
-    var localN=cloudIssueCount(state), cloudN=cloudIssueCount(data.state);
-    var localT=savedAt||0, cloudT=data.savedAt||0;
-    /* 防覆蓋：本機爭點明顯較多時，絕不拉舊雲端蓋掉，改推本機 */
-    if(localN>cloudN){ cloudStatus("本機 "+localN+" 個爭點較雲端 "+cloudN+" 個多，已保留本機並推送"); cloudPush(); return; }
+  cloudFetchManifest(CLOUD_URL).then(function(manifest){
+    if(!manifest){ cloudBusy=false; if(savedAt) cloudPush(); return null; }
+    var localN=cloudIssueCount(state), cloudN=manifest.issues||0;
+    var localT=savedAt||0, cloudT=manifest.savedAt||0;
+    /* 防覆蓋：本機爭點較多時，絕不拉舊雲端蓋掉，改推本機 */
+    if(localN>cloudN){
+      cloudBusy=false;
+      cloudStatus("本機 "+localN+" 個爭點較雲端 "+cloudN+" 個多，已保留本機並推送");
+      cloudPush(); return null;
+    }
     if(cloudT>localT || cloudN>localN){
-      if(typeof pushSnapshot==="function") pushSnapshot(state,"雲端同步拉取前備份");
-      state=normalize(data.state); savedAt=cloudT; dirty=false;
-      writeJSON(MAIN_KEY,{state:state,savedAt:savedAt});
-      writeJSON(DRAFT_KEY,{state:state,dirty:false,savedAt:savedAt,draftAt:savedAt});
-      draftAt=savedAt;
-      if(typeof renderLibrary==="function") renderLibrary();
-      renderSaveStatus();
-      cloudStatus("已同步其他裝置的爭點 "+nowTime(savedAt)+"（"+cloudN+" 個爭點）");
-      toast("已同步其他裝置的爭點（"+cloudN+" 個）");
-    }else if(localT>cloudT){ cloudPush(); }
+      return cloudGetJSON(CLOUD_URL,manifest).then(function(data){
+        cloudBusy=false;
+        if(!data || !data.state) return;
+        if(dirty) return;
+        if(typeof pushSnapshot==="function") pushSnapshot(state,"雲端同步拉取前備份");
+        state=normalize(data.state); savedAt=data.savedAt||cloudT; dirty=false;
+        writeJSON(MAIN_KEY,{state:state,savedAt:savedAt});
+        writeJSON(DRAFT_KEY,{state:state,dirty:false,savedAt:savedAt,draftAt:savedAt});
+        draftAt=savedAt;
+        if(typeof renderLibrary==="function") renderLibrary();
+        renderSaveStatus();
+        cloudStatus("已同步其他裝置的爭點 "+nowTime(savedAt)+"（"+cloudIssueCount(state)+" 個爭點）");
+        toast("已同步其他裝置的爭點（"+cloudIssueCount(state)+" 個）");
+      });
+    }
+    cloudBusy=false;
+    if(localT>cloudT) cloudPush();
     else cloudStatus("雲端已同步（"+localN+" 個爭點）");
-  }).catch(function(){ cloudBusy=false; cloudStatus("離線中，資料保留在本機"); });
+    return null;
+  }).catch(function(e){
+    cloudBusy=false;
+    cloudStatus("同步檢查失敗（"+cloudErrText(e)+"）：資料保留在本機");
+  });
 }
 setInterval(cloudPull,30000);
 document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") cloudPull(); });
@@ -2834,8 +2936,10 @@ function lawqPull(){
   var url=lawqCloudUrl();
   if(!url) return;
   lawqCloudPulled=true;
-  fetch(url+"?t="+Date.now()).then(function(res){ return res.ok?res.json():null; })
-    .then(function(data){
+  cloudFetchManifest(url).then(function(manifest){
+      if(!manifest) return null;
+      return cloudGetJSON(url,manifest);
+    }).then(function(data){
       if(!data){ lawqPush(); return; }
       if(lawqMerge(data)){
         lawqPush();
@@ -2847,7 +2951,7 @@ function lawqPush(){
   var url=lawqCloudUrl();
   if(!url || lawqCloudBusy) return;
   lawqCloudBusy=true;
-  fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(lawqProgress),keepalive:true})
+  cloudPutJSON(url,lawqProgress,{savedAt:Date.now(),issues:0})
     .catch(function(){}).then(function(){ lawqCloudBusy=false; });
 }
 setInterval(function(){ lawqCloudPulled=false; },60000);
